@@ -2,9 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {layoutAgents} from './layout.mjs';
 import {buildTower,chamferMesh,deskAnchor,MODEL_INSTANCE_FLOATS,LEVEL,M} from './tower-scene.mjs';
-import {QUALITY,chooseAA,rasterSize,pickAvatar} from './tower.mjs';
+import {QUALITY,chooseAA,rasterSize,pickAvatar,TOUR_IDLE_MS,tourStep,floorBand} from './tower.mjs';
 
 const rows = buffer => Array.from({length:buffer.length/16},(_,i)=>buffer.subarray(i*16,i*16+16));
+
+test('tour motion has the prescribed speed and bounds',()=>{
+  assert.equal(TOUR_IDLE_MS,22000);assert.equal(tourStep(1,0,1000).yaw,1.06);
+  for(let t=0;t<200000;t+=1000){const s=tourStep(0,t,16);assert.ok(s.pitch>=.16-1e-10&&s.pitch<=.30+1e-10);assert.ok(s.zoom>=1&&s.zoom<=1.06);}
+});
+test('floor focus centres complete tier bands by physical index',()=>{
+  const floors=[{tier:'cron'},{tier:'cron'},{tier:'middle'},{tier:'penthouse'}];
+  assert.deepEqual(floorBand(floors,'cron'),{centre:[0,LEVEL*.5+1.22,0],height:LEVEL*2});
+  assert.deepEqual(floorBand(floors,'penthouse'),{centre:[0,3*LEVEL+1.22,0],height:LEVEL});
+  assert.equal(floorBand(floors,'missing'),null);
+});
 
 test('chamfer triangles have outward unit normals',()=>{
   const b=chamferMesh();assert.equal(b.length/27,44);
@@ -40,6 +51,23 @@ test('100 occupied desks have exact floor probes and autofocus points',()=>{
   }
   assert.equal(scene.models.get('monitor').length/MODEL_INSTANCE_FLOATS,100);
   assert.equal(scene.desks.get('not-in-roster'),undefined);
+});
+
+test('occupied desks face the monitor in both rows and pick at the seated torso, not placeholder geometry',()=>{
+  const agents=Array.from({length:12},(_,i)=>({id:`seat-${i}`,label:`Agent ${i}`,status:'working'}));
+  agents[0].activity='tool_use';agents[1].status='gone';agents[2].status='done';
+  const layout=layoutAgents(agents),scene=buildTower(layout);
+  assert.equal(scene.avatars.size,10);assert.ok(rows(scene.shell).every(r=>r[7]!==M.skin));
+  assert.equal(scene.avatars.get('seat-0').clip,'stir');
+  for(const [seat,agent] of layout.floors[0].seats.entries()) {
+    const a=scene.avatars.get(agent.id);
+    if(['done','gone'].includes(agent.status)){assert.equal(a,undefined);continue;}
+    const {x,z,sign}=deskAnchor(seat,'middle');
+    assert.equal(a.facing,-sign);assert.equal(a.label,agent.label);assert.equal(a.floor,0);
+    assert.equal(a.hips[0],x);assert.ok(Math.abs(a.hips[2]-z-.70*sign)<.1);
+    assert.ok(a.hips[1]>.24+.42&&a.hips[1]<1);
+    assert.equal(pickAvatar([x,a.focus[1],z+1.1*sign],[0,0,-sign],scene.avatars,scene.occluders),agent.id);
+  }
 });
 
 test('empty roster retains an unfurnished penthouse and no fake focus point',()=>{

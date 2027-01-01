@@ -1,4 +1,5 @@
-// Minimal, dependency-free GLB 2.0 reader for static tower assets.
+// Dependency-free GLB 2.0 reader. Static packing stays deliberately strict;
+// avatar-rig consumes the same accessor reader for skin and animation data.
 // Coordinates/nodes remain glTF Y-up; apply each node's matrix or TRS and its
 // ancestors in the renderer. Primitive attributes retain their original data
 // type, normalization flag and component count. Materials remain glTF objects.
@@ -26,7 +27,9 @@ export function parseGLB(buffer) {
   if (!json || json.asset?.version!=='2.0') throw new Error('Missing glTF 2.0 JSON');
   if ((json.buffers?.length||0)>1 || json.buffers?.[0]?.uri) throw new Error('External buffers unsupported');
   if (json.buffers?.[0] && (!bin || json.buffers[0].byteLength>bin.byteLength)) throw new Error('Missing or truncated BIN chunk');
+  const cache=new Map();
   const accessor = index => {
+    if(cache.has(index))return cache.get(index);
     const a=json.accessors?.[index];
     if (!a || a.sparse || a.bufferView===undefined) throw new Error('Missing or sparse accessor');
     const v=json.bufferViews?.[a.bufferView], info=types[a.componentType], n=arity[a.type];
@@ -36,16 +39,22 @@ export function parseGLB(buffer) {
     const start=(v.byteOffset||0)+(a.byteOffset||0);
     const end=start+(a.count ? (a.count-1)*stride+bytes*n : 0);
     if (stride<bytes*n || start<(v.byteOffset||0) || end>(v.byteOffset||0)+v.byteLength || end>bin.byteLength) throw new Error('Accessor outside bufferView');
-    const data=new ArrayType(a.count*n), view=new DataView(bin);
-    const getters={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'};
-    for(let i=0;i<a.count;i++) for(let j=0;j<n;j++) data[i*n+j]=view[getters[a.componentType]](start+i*stride+j*bytes,true);
-    return {data, count:a.count, components:n, componentType:a.componentType, normalized:!!a.normalized, min:a.min, max:a.max};
+    // Copy packed channels once; the retained rig needn't pin embedded images.
+    let data;
+    if(stride===bytes*n && start%bytes===0) data=new ArrayType(bin,start,a.count*n).slice();
+    else {
+      data=new ArrayType(a.count*n);
+      const view=new DataView(bin),getters={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'};
+      for(let i=0;i<a.count;i++) for(let j=0;j<n;j++) data[i*n+j]=view[getters[a.componentType]](start+i*stride+j*bytes,true);
+    }
+    const result={data, count:a.count, components:n, componentType:a.componentType, normalized:!!a.normalized, min:a.min, max:a.max};
+    cache.set(index,result);return result;
   };
   const meshes=(json.meshes||[]).map(m=>({name:m.name, primitives:m.primitives.map(p=>({
     mode:p.mode??4, attributes:Object.fromEntries(Object.entries(p.attributes).map(([key,index])=>[key,accessor(index)])),
     indices:p.indices===undefined?null:accessor(p.indices), material:p.material===undefined?null:(json.materials||[])[p.material]
   }))}));
-  return {json, meshes, nodes:json.nodes||[], scenes:json.scenes||[], scene:json.scene??0, materials:json.materials||[]};
+  return {json, accessor, meshes, nodes:json.nodes||[], scenes:json.scenes||[], scene:json.scene??0, materials:json.materials||[]};
 }
 export async function loadGLB(url, options) {
   const response=await fetch(url, options);

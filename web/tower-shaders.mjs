@@ -97,6 +97,34 @@ fn meshWorld(i: MeshVertex) -> vec3f {
     vec4f(i.baseRough.w,i.emissionMetal.w,i.coat,i.film.x),
     i.emissionMetal.rgb*i.tint.w*mix(vec3f(1),i.tint.rgb,.4),i.film.yzw);
 }
+// One palette per occupied seat. Outfits and bodies index the same matrices;
+// the instance transform only adds a uniform scale and a 0/180-degree yaw.
+@group(0) @binding(4) var<storage,read> rigBones: array<mat4x4f>;
+struct CastVertex {
+  @location(0) p: vec3f, @location(1) n: vec3f,
+  @location(2) joints: vec4u, @location(3) weights: vec4f,
+  @location(4) originFloor: vec4f, @location(5) placement: vec4f,
+  @location(6) baseRough: vec4f, @location(7) rimKind: vec4f,
+};
+fn castSkin(i: CastVertex) -> mat4x4f {
+  let j=i.joints+vec4u(u32(i.placement.z));
+  return rigBones[j.x]*i.weights.x+rigBones[j.y]*i.weights.y+
+         rigBones[j.z]*i.weights.z+rigBones[j.w]*i.weights.w;
+}
+fn castWorld(i: CastVertex,skin: mat4x4f) -> vec3f {
+  let pos=(skin*vec4f(i.p,1)).xyz;
+  return i.originFloor.xyz+pos*vec3f(i.placement.y,1,i.placement.y)*i.placement.x;
+}
+@vertex fn castShadowVS(i: CastVertex) -> @builtin(position) vec4f {
+  return f.lightVP*vec4f(castWorld(i,castSkin(i)),1);
+}
+@vertex fn castSceneVS(i: CastVertex) -> SceneVertex {
+  let skin=castSkin(i);
+  let w=castWorld(i,skin);
+  let n=(skin*vec4f(i.n,0)).xyz*vec3f(i.placement.y,1,i.placement.y);
+  return SceneVertex(f.vp*vec4f(w,1),w,n,vec4f(i.baseRough.rgb,1.+i.placement.w),
+    vec4f(i.originFloor.w,i.rimKind.w,0,0),i.p,vec4f(i.baseRough.w,0,0,0),i.rimKind.rgb,vec3f(0));
+}
 `;
 export const sceneWGSL = frame + fullscreen + geometry + /* wgsl */ `
 @group(0) @binding(1) var sunMap: texture_depth_2d;
@@ -268,6 +296,12 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
   c+=interference*filmWeight*(.012+.032*pow(1.-nv,3.));
   if(authored && i.pbr.z>.0) {c+=i.pbr.z*fresnel(vec3f(.04),nv)*environment(reflect(-v,n),.16)*.36;}
   var em=select(i.color.rgb*i.color.a,i.emission,authored);
+  // Cast instances mark authored color.a as 1 + hover/selection. Preserve the
+  // same probes, sun, occlusion, transmission and g-buffer as the furniture.
+  if(authored && i.color.a>=1.) {
+    let highlight=i.color.a-1.;
+    em*=.12*highlight+(.24+highlight*.78)*pow(1.-nv,2.);
+  }
   if(authored && kind==7) { em*=1.+.055*cos(i.props.w*.91+f.eyeTime.w*.55); }
   if(!authored && kind==7) {
     let uv=i.local.xy*.5+.5;

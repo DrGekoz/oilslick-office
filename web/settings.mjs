@@ -1,6 +1,6 @@
 import {agentSettings} from './agent-settings.mjs';
 
-export const APP_VERSION='0.1.0';
+export const APP_VERSION='0.2.0';
 export const TERMINAL_SETTINGS_KEY='office.terminals.v1';
 export const DEFAULT_TERMINAL_SETTINGS=Object.freeze({fontSize:13,lineHeight:1.2,cursorStyle:'block',cursorBlink:true,opacity:1,theme:'dark'});
 const number=(v,min,max,fallback)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;

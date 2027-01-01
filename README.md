@@ -1,13 +1,21 @@
 # OilSlick Office
 
-OilSlick Office is a standalone **Tauri v2 Windows app** for watching live agents at desks in a WebGPU cutaway tower. It combines Hermes Agent, Codex and Claude Code feeds with a Lemonade-style terminal workspace.
+OilSlick Office is a standalone **Tauri v2 Windows app** for watching live agents at desks in a WebGPU cutaway tower. It combines Hermes Agent, Codex and Claude Code feeds with a Lemonade-style terminal workspace. Hermes Agent + Claude Code + Codex all run at once in one roster.
+
+![Office view](docs/screenshots/office.png)
 
 It is **not** the OilSlick voice workspace: there is no `/api/ask`, model route or chat shell. The roster is derived from real feeds; the Office never invents agents.
 
 ## Views
 
-- **Office:** the live 3D tower and roster, grouped into cron, subagent and penthouse floors. Select an agent to inspect it; the renderer currently uses placeholder agents, not the converted cast.
-- **Grid:** Lemonade-style project workspaces with terminal cells, layouts, resize/reorder, attention indicators and broadcast. The grid core and UI have landed; integration and full end-to-end verification are still in progress.
+- **Office:** the live 3D tower and roster, grouped into cron, subagent and penthouse floors. Occupied desks carry skinned Brakk/Lyra cast avatars with 20 colour schemes and 48 accessories picked deterministically from the agent ID, with status-driven seated animation. Select an agent to inspect it in the detail card.
+- **Grid:** Lemonade-style project workspaces with terminal cells, layouts, resize/reorder, attention indicators and broadcast, wired to the same terminal endpoints as the Office view.
+
+![Grid view](docs/screenshots/grid.png)
+
+Settings is one tabbed dialog (Graphics / Agents / Terminals / Workspaces) with an in-app About dialog.
+
+![Settings dialog](docs/screenshots/settings.png)
 
 ## Live feeds
 
@@ -17,7 +25,7 @@ It is **not** the OilSlick voice workspace: there is no `/api/ask`, model route 
 | Codex | `~/.codex/sessions/**/rollout-*.jsonl` | Read-only transcript reader |
 | Claude Code | `~/.claude/projects/**/*.jsonl` | Read-only; **should work - untested** with a live Claude installation |
 
-Feeds can contribute simultaneously. Missing or stale feeds do not produce fake agents. The readers do not modify Codex or Claude transcripts. `CODEX_HOME` and `CLAUDE_CONFIG_DIR` override their respective home directories.
+Feeds can contribute simultaneously — Hermes Agent, Claude Code and Codex run at once. Missing or stale feeds do not produce fake agents. The readers do not modify Codex or Claude transcripts. `CODEX_HOME` and `CLAUDE_CONFIG_DIR` override their respective home directories. Individual providers can be toggled from Settings (persisted via `/api/settings/providers`).
 
 ## Install the Hermes feed
 
@@ -54,18 +62,16 @@ The native Hermes terminal resumes an exact Hermes session and requires a runnin
 
 Stop and Kill all are implemented against the Hermes bridge and gateway, with master/voice and explicit `keep` protection. They are not Codex or Claude stop controls. Confirm destructive actions carefully; namespaced roster IDs and the native Hermes stop/open endpoints currently use different ID forms (see the [contract](docs/office-payload-contract.md)).
 
-Dangerous mode passes a preset's skip-permission flag where one is defined, potentially bypassing approval or sandbox protections. The picker and global/per-agent controls are in progress; do not assume every preset has such a flag.
+Dangerous mode passes a preset's skip-permission flag where one is defined, potentially bypassing approval or sandbox protections. Global and per-agent dangerous-mode and model controls live in Settings → Agents; do not assume every preset has such a flag.
 
 ## Graphics
 
-Graphics controls include Low/Medium/High quality, anti-aliasing Off/2x/4x, motion blur and strength, depth of field and strength, and an FPS/frame-time HUD. The cast asset manifest contains **20 curated colour schemes**, but Brakk/Lyra skinning and those appearances are not yet integrated into the renderer. See the [renderer graphics-list checklist and applicability notes](web/tower-look.md) and the [v2 design](docs/ultrapowers/specs/2027-01-01-oilslick-office-v2-design.md).
+Graphics controls include Low/Medium/High quality, anti-aliasing Off/2x/4x, motion blur and strength, depth of field and strength, and an FPS/frame-time HUD. The cast manifest contains **20 curated colour schemes** and 48 accessories; avatars pick a scheme deterministically from the agent ID so the same agent keeps the same look across reloads. Terminal font, line height, cursor style/blink and opacity are set in the Terminals tab and apply to Hermes and grid terminals. See the [renderer graphics-list checklist and applicability notes](web/tower-look.md) and the [v2 design](docs/ultrapowers/specs/2027-01-01-oilslick-office-v2-design.md).
 
 ## Build status
 
-- A recorded integrated Rust run passed **33 tests** and completed a release build. The current handoff reports **29+ Node tests passed**; their run log was not checked for this documentation change.
-- Cast bodies and accessories were converted and re-imported; renderer integration and seated typing animation are pending.
-- Grid core/UI and terminal backend have landed; live preset streaming, full grid integration and interactive verification remain pending. Selection and picker work is in progress.
-- Claude live-feed verification, tailnet/mobile verification, and v1-to-v2 cutover are pending. Do not replace the live v1 service until cutover is verified.
+- Verified 2027-01-02: **34 cargo tests** pass, **58 Node tests** pass, release build succeeds, and a headless Chrome (WebGPU) pass renders the tower with a seated cast avatar, the Settings dialog, the Grid view and live `/api/settings/providers` (`hermes ok, codex stale, claude missing`) with no console errors.
+- Claude live-feed verification, live preset streaming, tailnet/mobile verification, and v1-to-v2 cutover are pending. Do not replace the live v1 service until cutover is verified.
 
 ## Credits and documentation
 

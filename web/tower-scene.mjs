@@ -1,5 +1,6 @@
 // Cutaway staging, procedural background accents and baked tier irradiance.
 import {DESKS_PER_FLOOR, floorDirectory} from './layout.mjs';
+import {statusClip} from './avatar-rig.mjs';
 export const LEVEL = 3.55;
 export const SUN = [-.57, .47, .673]; // points toward the exterior key
 export const M = { stone: 0, floor: 1, film: 2, metal: 3, cloth: 4, wood: 5,
@@ -10,10 +11,8 @@ const palette = {
   cron: {signature:[.56,.29,1], lamp:[.68,.57,1], screen:[.15,1,.50]},
 };
 const black = [.023,.030,.044], trim = [.18,.20,.24];
-const shades = [[.085,.31,.39],[.32,.10,.16],[.21,.18,.40],[.10,.28,.21],[.34,.24,.13],[.19,.28,.44]];
 const mul = (x,s)=>x.map(v=>v*s);
 const hash = n => {const x=Math.sin(n*127.1+9.123)*43758.5453;return x-Math.floor(x);};
-const idHash = id => [...id].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0, 0);
 
 // Rounded corners use physical bevel offsets, not a bevel scaled along the whole box.
 // Vertex = signed corner, inset direction, face normal (9 floats).
@@ -225,16 +224,11 @@ export function buildTower(layout) {
       const agent=seats[s];if(!agent)continue;
       const {x,z,sign}=deskAnchor(s,tier), yaw=sign===1?0:Math.PI;
       const at=(id,dx,dy,dz,scale,turn=0,style)=>place(id,x+dx*sign,dy,z+dz*sign,scale,yaw+turn,{seed:s,...style});
-      const parts=[];
-      const avatar=(dx,dy,off,half,c,m,bevel=.06)=>{
-        const point=[x+dx,y+dy,z+off*sign];
-        add(point[0],dy,point[2],half,c,m,0,s,bevel,s);
-        parts.push({point,half,bevel});
-      };
+      const chairZ=.70,chairScale=[.94,.84,.92];
       const exec=tier==='penthouse' && (s===2||s===3);
       const top=WALK+(exec?.80:.76);
       at(exec?'exec-desk':'desk',0,WALK,0,exec?[.765,1,.88]:[1.025,1,1.21]);
-      at('chair',0,WALK,.70,[.94,.84,.92],0,{kind:M.cloth});
+      at('chair',0,WALK,chairZ,chairScale,0,{kind:M.cloth});
       blockPick([x,y+top-.025,z],[.66,.038,.385]);
       blockPick([x,y+top+.27,z-.265*sign],[.28,.17,.043]);
       const display=['working','thinking','active','running'].includes(agent.status)?2.45:1.77;
@@ -247,17 +241,18 @@ export function buildTower(layout) {
         light(x-.49*sign,top+.36,z-.07*sign,p.lamp,.09);
       }
       light(x,top+.32,z-.17*sign,p.screen,.053);
-      const seed=idHash(agent.id), suit=shades[seed%shades.length];
-      avatar(0,.799,.59,[.16,.19,.11],suit,M.cloth);
-      avatar(0,1.052,.59,[.191,.177,.104],suit,M.cloth,.074);
-      avatar(0,1.324,.57,[.107,.138,.102],[.42,.25,.145],M.skin,.075);
-      avatar(0,1.418,.59,[.110,.065,.100],mul(black,.85),M.cloth,.049);
-      for(const side of [-1,1]) {
-        avatar(.185*side,top+.09,.40,[.064,.094,.121],suit,M.cloth);
-        avatar(.16*side,top+.039,.26,[.04,.037,.072],[.42,.25,.145],M.skin,.035);
-      }
       desks.set(agent.id,[x,y+1.19,z+.16*sign]);
-      avatars.set(agent.id,{parts,anchor:[x,y+1.54,z+.57*sign],focus:[x,y+1.11,z+.45*sign]});
+      const clip=statusClip(agent);if(!clip)continue;
+      // chair.glb's cushion top is .509 m before scaling. The seated pelvis
+      // sits above it, just forward of centre, looking along local +Z at the monitor.
+      const hips=[x,y+WALK+.509*chairScale[1]+.188,z+(chairZ-.08)*sign];
+      const parts=[
+        {point:[x,hips[1]+.22,hips[2]-.04*sign],half:[.34,.35,.24]},
+        {point:[x,hips[1]+.64,hips[2]-.07*sign],half:[.20,.22,.21]},
+        {point:[x,hips[1]-.27,hips[2]-.34*sign],half:[.28,.30,.24]},
+      ];
+      avatars.set(agent.id,{id:agent.id,label:agent.label||agent.id,clip,hips,facing:-sign,floor:i,parts,
+        anchor:[x,hips[1]+.94,hips[2]],focus:[x,hips[1]+.38,hips[2]-.12*sign]});
     }
     for(const side of [-1,1]) for (const z of [-2.72,2.9]) light(side*5.1,.75,z,p.signature,.18);
     light(-3,2.4,3.65,[.38,.57,1],.36);
