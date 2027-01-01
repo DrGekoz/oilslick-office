@@ -5,6 +5,7 @@ mod boundary;
 mod bridge;
 mod feeds;
 mod providers;
+mod presets;
 mod server;
 mod tray;
 use tauri::Manager;

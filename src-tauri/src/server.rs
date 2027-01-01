@@ -21,6 +21,7 @@ pub fn router(port: u16) -> Router {
     let kill_one = bridge.clone();
     let kill_all = bridge.clone();
     let terminals = terminal::Manager::default();
+    let terminal_reads = terminals.clone();
     Router::new()
         .route("/", get(|| async { Html(include_str!("../../web/index.html").replace("</head>", "<link rel=\"stylesheet\" href=\"/app.css\"><script type=\"module\" src=\"/main.mjs\"></script></head>")) }))
         .route("/app.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/app.css")) }))
@@ -37,11 +38,16 @@ pub fn router(port: u16) -> Router {
         .route("/terminal.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal.js")) }))
         .route("/terminal-controls.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal-controls.js")) }))
         .route("/terminal.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/terminal.css")) }))
+        .route("/grid/grid.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/grid/grid.css")) }))
+        .route("/grid/grid-view.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/grid-view.mjs")) }))
+        .route("/grid/cell-terminal.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/cell-terminal.mjs")) }))
+        .route("/grid/layouts.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/layouts.mjs")) }))
+        .route("/grid/store.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/store.mjs")) }))
         .route("/vendor/xterm/xterm.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/vendor/xterm/xterm.css")) }))
         .route("/vendor/xterm/xterm.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/xterm.js")) }))
         .route("/vendor/xterm/addon-fit.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/addon-fit.js")) }))
         .route("/vendor/xterm/addon-unicode11.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/addon-unicode11.js")) }))
-        .route("/api/office/terminal/{action}", post(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap, body: axum::body::Bytes| { let m=terminals.clone(); async move {terminal::handle(m,action,headers,body).await} }))
+        .route("/api/office/terminal/{action}", get(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap| { let m=terminal_reads.clone(); async move {terminal::handle_get(m,action,headers).await} }).post(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap, body: axum::body::Bytes| { let m=terminals.clone(); async move {terminal::handle(m,action,headers,body).await} }))
         .route("/api/office", get(move || { let b=office.clone(); let f=feeds.clone(); async move { Json(crate::feeds::office_state(b, f).await) } }))
         .route("/api/office/health", get(move || { let b=health.clone(); async move { Json(b.health().await) } }))
         .route("/api/agent/kill", post(move |body: axum::body::Bytes| {let b=kill_one.clone(); async move {kill_request(b, body, false).await}}))
@@ -74,6 +80,56 @@ async fn tower_model(axum::extract::Path(name): axum::extract::Path<String>) -> 
         "skyline-block-b.glb" => model!("skyline-block-b"),
         "mug.glb" => model!("mug"),
         "papers.glb" => model!("papers"),
+        "brakk.glb" => model!("brakk"),
+        "brakk_beard_01_stubble.glb" => model!("brakk_beard_01_stubble"),
+        "brakk_beard_02_short_beard.glb" => model!("brakk_beard_02_short_beard"),
+        "brakk_beard_03_full_beard.glb" => model!("brakk_beard_03_full_beard"),
+        "brakk_beard_04_moustache.glb" => model!("brakk_beard_04_moustache"),
+        "brakk_beard_05_goatee.glb" => model!("brakk_beard_05_goatee"),
+        "brakk_beard_06_forked_beard.glb" => model!("brakk_beard_06_forked_beard"),
+        "brakk_beard_07_braided_beard.glb" => model!("brakk_beard_07_braided_beard"),
+        "brakk_beard_08_sideburns.glb" => model!("brakk_beard_08_sideburns"),
+        "brakk_field_footwear.glb" => model!("brakk_field_footwear"),
+        "brakk_field_headwear.glb" => model!("brakk_field_headwear"),
+        "brakk_field_lower.glb" => model!("brakk_field_lower"),
+        "brakk_field_top.glb" => model!("brakk_field_top"),
+        "brakk_hair_01_short_crop.glb" => model!("brakk_hair_01_short_crop"),
+        "brakk_hair_02_long_waves.glb" => model!("brakk_hair_02_long_waves"),
+        "brakk_hair_03_side_braid.glb" => model!("brakk_hair_03_side_braid"),
+        "brakk_hair_04_twin_braids.glb" => model!("brakk_hair_04_twin_braids"),
+        "brakk_hair_05_topknot.glb" => model!("brakk_hair_05_topknot"),
+        "brakk_hair_06_textured_curls.glb" => model!("brakk_hair_06_textured_curls"),
+        "brakk_hair_07_swept_undercut.glb" => model!("brakk_hair_07_swept_undercut"),
+        "brakk_hair_08_shoulder_bob.glb" => model!("brakk_hair_08_shoulder_bob"),
+        "brakk_noble_footwear.glb" => model!("brakk_noble_footwear"),
+        "brakk_noble_headwear.glb" => model!("brakk_noble_headwear"),
+        "brakk_noble_lower.glb" => model!("brakk_noble_lower"),
+        "brakk_noble_top.glb" => model!("brakk_noble_top"),
+        "brakk_tavern_footwear.glb" => model!("brakk_tavern_footwear"),
+        "brakk_tavern_headwear.glb" => model!("brakk_tavern_headwear"),
+        "brakk_tavern_lower.glb" => model!("brakk_tavern_lower"),
+        "brakk_tavern_top.glb" => model!("brakk_tavern_top"),
+        "lyra.glb" => model!("lyra"),
+        "lyra_field_footwear.glb" => model!("lyra_field_footwear"),
+        "lyra_field_headwear.glb" => model!("lyra_field_headwear"),
+        "lyra_field_lower.glb" => model!("lyra_field_lower"),
+        "lyra_field_top.glb" => model!("lyra_field_top"),
+        "lyra_hair_01_short_crop.glb" => model!("lyra_hair_01_short_crop"),
+        "lyra_hair_02_long_waves.glb" => model!("lyra_hair_02_long_waves"),
+        "lyra_hair_03_side_braid.glb" => model!("lyra_hair_03_side_braid"),
+        "lyra_hair_04_twin_braids.glb" => model!("lyra_hair_04_twin_braids"),
+        "lyra_hair_05_topknot.glb" => model!("lyra_hair_05_topknot"),
+        "lyra_hair_06_textured_curls.glb" => model!("lyra_hair_06_textured_curls"),
+        "lyra_hair_07_swept_undercut.glb" => model!("lyra_hair_07_swept_undercut"),
+        "lyra_hair_08_shoulder_bob.glb" => model!("lyra_hair_08_shoulder_bob"),
+        "lyra_noble_footwear.glb" => model!("lyra_noble_footwear"),
+        "lyra_noble_headwear.glb" => model!("lyra_noble_headwear"),
+        "lyra_noble_lower.glb" => model!("lyra_noble_lower"),
+        "lyra_noble_top.glb" => model!("lyra_noble_top"),
+        "lyra_tavern_footwear.glb" => model!("lyra_tavern_footwear"),
+        "lyra_tavern_headwear.glb" => model!("lyra_tavern_headwear"),
+        "lyra_tavern_lower.glb" => model!("lyra_tavern_lower"),
+        "lyra_tavern_top.glb" => model!("lyra_tavern_top"),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     ([(header::CONTENT_TYPE, "model/gltf-binary")], bytes).into_response()

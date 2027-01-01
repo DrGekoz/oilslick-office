@@ -1,0 +1,768 @@
+[
+  {
+    "glb": "brakk.glb",
+    "bytes": 4743436,
+    "meshes": 2,
+    "vertices": 6780,
+    "weighted_vertices": 6780,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 0.0,
+    "images": [
+      "TEX_CHAR_BRAKK_BODY",
+      "TEX_CHAR_EYE_IRIS"
+    ],
+    "actions": [
+      "AC-PL2-BAR-IDLE",
+      "AC-PL2-IDLE",
+      "AC-PL2-PATRON-HAPPY",
+      "AC-PL2-SIT",
+      "AC-PL2-STIR",
+      "AC-PL2-TURNL"
+    ]
+  },
+  {
+    "glb": "lyra.glb",
+    "bytes": 3751872,
+    "meshes": 2,
+    "vertices": 3964,
+    "weighted_vertices": 3964,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 0.0,
+    "images": [
+      "TEX_CHAR_LYRA_BODY",
+      "TEX_CHAR_LYRA_IRIS"
+    ],
+    "actions": [
+      "AC-PL2-BAR-IDLE",
+      "AC-PL2-IDLE",
+      "AC-PL2-PATRON-HAPPY",
+      "AC-PL2-SIT",
+      "AC-PL2-STIR",
+      "AC-PL2-TURNL"
+    ]
+  },
+  {
+    "glb": "brakk_beard_01_stubble.glb",
+    "bytes": 391784,
+    "meshes": 1,
+    "vertices": 5294,
+    "weighted_vertices": 5294,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_02_short_beard.glb",
+    "bytes": 373940,
+    "meshes": 1,
+    "vertices": 4710,
+    "weighted_vertices": 4710,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_03_full_beard.glb",
+    "bytes": 394724,
+    "meshes": 1,
+    "vertices": 5068,
+    "weighted_vertices": 5068,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_04_moustache.glb",
+    "bytes": 134312,
+    "meshes": 1,
+    "vertices": 610,
+    "weighted_vertices": 610,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_05_goatee.glb",
+    "bytes": 310380,
+    "meshes": 1,
+    "vertices": 3643,
+    "weighted_vertices": 3643,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_06_forked_beard.glb",
+    "bytes": 431620,
+    "meshes": 1,
+    "vertices": 5709,
+    "weighted_vertices": 5709,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_07_braided_beard.glb",
+    "bytes": 586416,
+    "meshes": 1,
+    "vertices": 8494,
+    "weighted_vertices": 8494,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_beard_08_sideburns.glb",
+    "bytes": 275312,
+    "meshes": 1,
+    "vertices": 3026,
+    "weighted_vertices": 3026,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_field_footwear.glb",
+    "bytes": 983056,
+    "meshes": 1,
+    "vertices": 7650,
+    "weighted_vertices": 7650,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-FIELD-FOOTWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_field_headwear.glb",
+    "bytes": 821264,
+    "meshes": 1,
+    "vertices": 6050,
+    "weighted_vertices": 6050,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-FIELD-HEADWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_field_lower.glb",
+    "bytes": 1710216,
+    "meshes": 1,
+    "vertices": 5406,
+    "weighted_vertices": 5406,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-FIELD-LOWER"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_field_top.glb",
+    "bytes": 1805720,
+    "meshes": 1,
+    "vertices": 6955,
+    "weighted_vertices": 6955,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-FIELD-TOP"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_01_short_crop.glb",
+    "bytes": 475180,
+    "meshes": 1,
+    "vertices": 6409,
+    "weighted_vertices": 6409,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_02_long_waves.glb",
+    "bytes": 463464,
+    "meshes": 1,
+    "vertices": 6153,
+    "weighted_vertices": 6153,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_03_side_braid.glb",
+    "bytes": 515468,
+    "meshes": 1,
+    "vertices": 7151,
+    "weighted_vertices": 7151,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_04_twin_braids.glb",
+    "bytes": 583736,
+    "meshes": 1,
+    "vertices": 8403,
+    "weighted_vertices": 8403,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_05_topknot.glb",
+    "bytes": 408696,
+    "meshes": 1,
+    "vertices": 5264,
+    "weighted_vertices": 5264,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_06_textured_curls.glb",
+    "bytes": 502164,
+    "meshes": 1,
+    "vertices": 6923,
+    "weighted_vertices": 6923,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_07_swept_undercut.glb",
+    "bytes": 363196,
+    "meshes": 1,
+    "vertices": 4467,
+    "weighted_vertices": 4467,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_hair_08_shoulder_bob.glb",
+    "bytes": 376556,
+    "meshes": 1,
+    "vertices": 4690,
+    "weighted_vertices": 4690,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_noble_footwear.glb",
+    "bytes": 848448,
+    "meshes": 1,
+    "vertices": 5855,
+    "weighted_vertices": 5855,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-NOBLE-FOOTWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_noble_headwear.glb",
+    "bytes": 462772,
+    "meshes": 1,
+    "vertices": 1480,
+    "weighted_vertices": 1480,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-NOBLE-HEADWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_noble_lower.glb",
+    "bytes": 1681900,
+    "meshes": 1,
+    "vertices": 4358,
+    "weighted_vertices": 4358,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-NOBLE-LOWER"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_noble_top.glb",
+    "bytes": 1809500,
+    "meshes": 1,
+    "vertices": 6129,
+    "weighted_vertices": 6129,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-NOBLE-TOP"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_tavern_footwear.glb",
+    "bytes": 1007332,
+    "meshes": 1,
+    "vertices": 7472,
+    "weighted_vertices": 7472,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-TAVERN-FOOTWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_tavern_headwear.glb",
+    "bytes": 489328,
+    "meshes": 1,
+    "vertices": 1676,
+    "weighted_vertices": 1676,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-TAVERN-HEADWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_tavern_lower.glb",
+    "bytes": 1624868,
+    "meshes": 1,
+    "vertices": 4674,
+    "weighted_vertices": 4674,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-TAVERN-LOWER"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "brakk_tavern_top.glb",
+    "bytes": 1625016,
+    "meshes": 1,
+    "vertices": 5837,
+    "weighted_vertices": 5837,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.2351741790771484e-07,
+    "images": [
+      "TEX_CAST-CH-01-TAVERN-TOP"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_field_footwear.glb",
+    "bytes": 992552,
+    "meshes": 1,
+    "vertices": 7449,
+    "weighted_vertices": 7449,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-FIELD-FOOTWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_field_headwear.glb",
+    "bytes": 668620,
+    "meshes": 1,
+    "vertices": 4334,
+    "weighted_vertices": 4334,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-FIELD-HEADWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_field_lower.glb",
+    "bytes": 1699288,
+    "meshes": 1,
+    "vertices": 6148,
+    "weighted_vertices": 6148,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-FIELD-LOWER"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_field_top.glb",
+    "bytes": 1649504,
+    "meshes": 1,
+    "vertices": 6269,
+    "weighted_vertices": 6269,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-FIELD-TOP"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_01_short_crop.glb",
+    "bytes": 445300,
+    "meshes": 1,
+    "vertices": 5896,
+    "weighted_vertices": 5896,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 3.119322826705684e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_02_long_waves.glb",
+    "bytes": 491584,
+    "meshes": 1,
+    "vertices": 6638,
+    "weighted_vertices": 6638,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 3.119322826705684e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_03_side_braid.glb",
+    "bytes": 513992,
+    "meshes": 1,
+    "vertices": 7133,
+    "weighted_vertices": 7133,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_04_twin_braids.glb",
+    "bytes": 587596,
+    "meshes": 1,
+    "vertices": 8462,
+    "weighted_vertices": 8462,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_05_topknot.glb",
+    "bytes": 406632,
+    "meshes": 1,
+    "vertices": 5226,
+    "weighted_vertices": 5226,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 3.119322826705684e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_06_textured_curls.glb",
+    "bytes": 529416,
+    "meshes": 1,
+    "vertices": 7407,
+    "weighted_vertices": 7407,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 3.119322826705684e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_07_swept_undercut.glb",
+    "bytes": 344948,
+    "meshes": 1,
+    "vertices": 4154,
+    "weighted_vertices": 4154,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 3.119322826705684e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_hair_08_shoulder_bob.glb",
+    "bytes": 379564,
+    "meshes": 1,
+    "vertices": 4728,
+    "weighted_vertices": 4728,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 3.119322826705684e-07,
+    "images": [
+      "TEX_CAST_HAIR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_noble_footwear.glb",
+    "bytes": 862588,
+    "meshes": 1,
+    "vertices": 5699,
+    "weighted_vertices": 5699,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-NOBLE-FOOTWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_noble_headwear.glb",
+    "bytes": 564184,
+    "meshes": 1,
+    "vertices": 2762,
+    "weighted_vertices": 2762,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-NOBLE-HEADWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_noble_lower.glb",
+    "bytes": 1386312,
+    "meshes": 1,
+    "vertices": 4604,
+    "weighted_vertices": 4604,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-NOBLE-LOWER"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_noble_top.glb",
+    "bytes": 1619712,
+    "meshes": 1,
+    "vertices": 5576,
+    "weighted_vertices": 5576,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-NOBLE-TOP"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_tavern_footwear.glb",
+    "bytes": 896816,
+    "meshes": 1,
+    "vertices": 6083,
+    "weighted_vertices": 6083,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-TAVERN-FOOTWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_tavern_headwear.glb",
+    "bytes": 474752,
+    "meshes": 1,
+    "vertices": 1539,
+    "weighted_vertices": 1539,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-TAVERN-HEADWEAR"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_tavern_lower.glb",
+    "bytes": 1494384,
+    "meshes": 1,
+    "vertices": 5778,
+    "weighted_vertices": 5778,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-TAVERN-LOWER"
+    ],
+    "actions": []
+  },
+  {
+    "glb": "lyra_tavern_top.glb",
+    "bytes": 1417776,
+    "meshes": 1,
+    "vertices": 5294,
+    "weighted_vertices": 5294,
+    "bones": 52,
+    "missing_body_bones": [],
+    "extra_bones": [],
+    "max_bind_matrix_difference": 2.3469328880310059e-07,
+    "images": [
+      "TEX_CAST-CH-02-TAVERN-TOP"
+    ],
+    "actions": []
+  }
+]

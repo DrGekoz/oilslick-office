@@ -1,0 +1,90 @@
+{
+  "brakk": {
+    "AC-PL2-BAR-IDLE": {
+      "frames": [
+        0.47999998927116394,
+        96.47999572753906
+      ],
+      "max_joint_matrix_difference": 0.0
+    },
+    "AC-PL2-IDLE": {
+      "frames": [
+        0.47999998927116394,
+        115.68000793457031
+      ],
+      "max_joint_matrix_difference": 0.0
+    },
+    "AC-PL2-PATRON-HAPPY": {
+      "frames": [
+        0.47999998927116394,
+        36.47999954223633
+      ],
+      "max_joint_matrix_difference": 4.172325134277344e-07
+    },
+    "AC-PL2-SIT": {
+      "frames": [
+        0.47999998927116394,
+        26.880001068115234
+      ],
+      "max_joint_matrix_difference": 1.409402847290039
+    },
+    "AC-PL2-STIR": {
+      "frames": [
+        0.47999998927116394,
+        24.479999542236328
+      ],
+      "max_joint_matrix_difference": 0.0
+    },
+    "AC-PL2-TURNL": {
+      "frames": [
+        0.47999998927116394,
+        22.559999465942383
+      ],
+      "max_joint_matrix_difference": 1.204213261604309
+    }
+  },
+  "lyra": {
+    "AC-PL2-BAR-IDLE": {
+      "frames": [
+        0.47999998927116394,
+        96.47999572753906
+      ],
+      "max_joint_matrix_difference": 0.026042044162750244
+    },
+    "AC-PL2-IDLE": {
+      "frames": [
+        0.47999998927116394,
+        127.68000793457031
+      ],
+      "max_joint_matrix_difference": 0.0
+    },
+    "AC-PL2-PATRON-HAPPY": {
+      "frames": [
+        0.47999998927116394,
+        36.47999954223633
+      ],
+      "max_joint_matrix_difference": 0.016192331910133362
+    },
+    "AC-PL2-SIT": {
+      "frames": [
+        0.47999998927116394,
+        26.880001068115234
+      ],
+      "max_joint_matrix_difference": 1.2719712257385254
+    },
+    "AC-PL2-STIR": {
+      "frames": [
+        0.47999998927116394,
+        24.479999542236328
+      ],
+      "max_joint_matrix_difference": 0.0
+    },
+    "AC-PL2-TURNL": {
+      "frames": [
+        0.47999998927116394,
+        14.40000057220459
+      ],
+      "max_joint_matrix_difference": 1.651172161102295
+    }
+  }
+}

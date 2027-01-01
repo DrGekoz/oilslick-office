@@ -1,0 +1,1028 @@
+{
+  "version": 1,
+  "status": "experimental",
+  "coordinate_system": "glTF +Y up, meters",
+  "notes": [
+    "Accessory extra hair and beard bone weights are collapsed to Head; secondary motion is not exported.",
+    "The source supplies no typing-seated clip; STIR is not a seated typing animation.",
+    "Loop suitability of non-idle clips has not been verified."
+  ],
+  "characters": {
+    "brakk": {
+      "glb": "brakk.glb",
+      "runtime_glb": "../../web/assets/models/brakk.glb",
+      "height_m": 1.6675,
+      "height_note": "idle mid-frame evaluated mesh bounds",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "scale_to_meters": 1,
+      "bones": [
+        "Hips",
+        "Spine",
+        "Chest",
+        "UpperChest",
+        "Neck",
+        "Head",
+        "Shoulder.L",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thumb1.L",
+        "Thumb2.L",
+        "Thumb3.L",
+        "Index1.L",
+        "Index2.L",
+        "Index3.L",
+        "Middle1.L",
+        "Middle2.L",
+        "Middle3.L",
+        "Ring1.L",
+        "Ring2.L",
+        "Ring3.L",
+        "Little1.L",
+        "Little2.L",
+        "Little3.L",
+        "Shoulder.R",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "Thumb1.R",
+        "Thumb2.R",
+        "Thumb3.R",
+        "Index1.R",
+        "Index2.R",
+        "Index3.R",
+        "Middle1.R",
+        "Middle2.R",
+        "Middle3.R",
+        "Ring1.R",
+        "Ring2.R",
+        "Ring3.R",
+        "Little1.R",
+        "Little2.R",
+        "Little3.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L",
+        "Toe.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Toe.R"
+      ],
+      "animations": {
+        "idle": {
+          "glb_clip": "AC-PL2-IDLE",
+          "start_s": 0.02,
+          "duration_s": 4.8,
+          "loop": true,
+          "source_clip": "Armature|Armature|AC-PL2-IDLE"
+        },
+        "bar_idle": {
+          "glb_clip": "AC-PL2-BAR-IDLE",
+          "start_s": 0.02,
+          "duration_s": 4.0,
+          "loop": true,
+          "source_clip": "Armature|Armature|AC-PL2-BAR-IDLE"
+        },
+        "sit": {
+          "glb_clip": "AC-PL2-SIT",
+          "start_s": 0.02,
+          "duration_s": 1.1,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-SIT"
+        },
+        "cheer": {
+          "glb_clip": "AC-PL2-PATRON-HAPPY",
+          "start_s": 0.02,
+          "duration_s": 1.5,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-PATRON-HAPPY"
+        },
+        "turn": {
+          "glb_clip": "AC-PL2-TURNL",
+          "start_s": 0.02,
+          "duration_s": 0.92,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-TURNL"
+        },
+        "work_gesture": {
+          "glb_clip": "AC-PL2-STIR",
+          "start_s": 0.02,
+          "duration_s": 1.0,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-STIR"
+        }
+      },
+      "attach_bones": {
+        "hair": "Head",
+        "facial_hair": "Head",
+        "headwear": "Head"
+      }
+    },
+    "lyra": {
+      "glb": "lyra.glb",
+      "runtime_glb": "../../web/assets/models/lyra.glb",
+      "height_m": 1.6958,
+      "height_note": "idle mid-frame evaluated mesh bounds",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "scale_to_meters": 1,
+      "bones": [
+        "Hips",
+        "Spine",
+        "Chest",
+        "UpperChest",
+        "Neck",
+        "Head",
+        "Shoulder.L",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thumb1.L",
+        "Thumb2.L",
+        "Thumb3.L",
+        "Index1.L",
+        "Index2.L",
+        "Index3.L",
+        "Middle1.L",
+        "Middle2.L",
+        "Middle3.L",
+        "Ring1.L",
+        "Ring2.L",
+        "Ring3.L",
+        "Little1.L",
+        "Little2.L",
+        "Little3.L",
+        "Shoulder.R",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "Thumb1.R",
+        "Thumb2.R",
+        "Thumb3.R",
+        "Index1.R",
+        "Index2.R",
+        "Index3.R",
+        "Middle1.R",
+        "Middle2.R",
+        "Middle3.R",
+        "Ring1.R",
+        "Ring2.R",
+        "Ring3.R",
+        "Little1.R",
+        "Little2.R",
+        "Little3.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L",
+        "Toe.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Toe.R"
+      ],
+      "animations": {
+        "idle": {
+          "glb_clip": "AC-PL2-IDLE",
+          "start_s": 0.02,
+          "duration_s": 5.3,
+          "loop": true,
+          "source_clip": "Armature|Armature|AC-PL2-IDLE"
+        },
+        "bar_idle": {
+          "glb_clip": "AC-PL2-BAR-IDLE",
+          "start_s": 0.02,
+          "duration_s": 4.0,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-BAR-IDLE"
+        },
+        "sit": {
+          "glb_clip": "AC-PL2-SIT",
+          "start_s": 0.02,
+          "duration_s": 1.1,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-SIT"
+        },
+        "cheer": {
+          "glb_clip": "AC-PL2-PATRON-HAPPY",
+          "start_s": 0.02,
+          "duration_s": 1.5,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-PATRON-HAPPY"
+        },
+        "turn": {
+          "glb_clip": "AC-PL2-TURNL",
+          "start_s": 0.02,
+          "duration_s": 0.58,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-TURNL"
+        },
+        "work_gesture": {
+          "glb_clip": "AC-PL2-STIR",
+          "start_s": 0.02,
+          "duration_s": 1.0,
+          "loop": false,
+          "source_clip": "Armature|Armature|AC-PL2-STIR"
+        }
+      },
+      "attach_bones": {
+        "hair": "Head",
+        "facial_hair": "Head",
+        "headwear": "Head"
+      }
+    }
+  },
+  "accessories": [
+    {
+      "id": "brakk_beard_01_stubble",
+      "name": "Facial Hair 01 Stubble",
+      "glb": "brakk_beard_01_stubble.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_01_stubble.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_beard_02_short_beard",
+      "name": "Facial Hair 02 Short Beard",
+      "glb": "brakk_beard_02_short_beard.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_02_short_beard.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_beard_03_full_beard",
+      "name": "Facial Hair 03 Full Beard",
+      "glb": "brakk_beard_03_full_beard.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_03_full_beard.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_beard_04_moustache",
+      "name": "Facial Hair 04 Moustache",
+      "glb": "brakk_beard_04_moustache.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_04_moustache.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_beard_05_goatee",
+      "name": "Facial Hair 05 Goatee",
+      "glb": "brakk_beard_05_goatee.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_05_goatee.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_beard_06_forked_beard",
+      "name": "Facial Hair 06 Forked Beard",
+      "glb": "brakk_beard_06_forked_beard.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_06_forked_beard.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_beard_07_braided_beard",
+      "name": "Facial Hair 07 Braided Beard",
+      "glb": "brakk_beard_07_braided_beard.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_07_braided_beard.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_beard_08_sideburns",
+      "name": "Facial Hair 08 Sideburns",
+      "glb": "brakk_beard_08_sideburns.glb",
+      "runtime_glb": "../../web/assets/models/brakk_beard_08_sideburns.glb",
+      "slot": "facial_hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_hair_01_short_crop",
+      "name": "Hair 01 Short Crop",
+      "glb": "brakk_hair_01_short_crop.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_01_short_crop.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_02_long_waves",
+      "name": "Hair 02 Long Waves",
+      "glb": "brakk_hair_02_long_waves.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_02_long_waves.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_03_side_braid",
+      "name": "Hair 03 Side Braid",
+      "glb": "brakk_hair_03_side_braid.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_03_side_braid.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_04_twin_braids",
+      "name": "Hair 04 Twin Braids",
+      "glb": "brakk_hair_04_twin_braids.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_04_twin_braids.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_05_topknot",
+      "name": "Hair 05 Topknot",
+      "glb": "brakk_hair_05_topknot.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_05_topknot.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_06_textured_curls",
+      "name": "Hair 06 Textured Curls",
+      "glb": "brakk_hair_06_textured_curls.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_06_textured_curls.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_07_swept_undercut",
+      "name": "Hair 07 Swept Undercut",
+      "glb": "brakk_hair_07_swept_undercut.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_07_swept_undercut.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_hair_08_shoulder_bob",
+      "name": "Hair 08 Shoulder Bob",
+      "glb": "brakk_hair_08_shoulder_bob.glb",
+      "runtime_glb": "../../web/assets/models/brakk_hair_08_shoulder_bob.glb",
+      "slot": "hair",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "brakk_field_footwear",
+      "name": "Ch 01 Field Footwear",
+      "glb": "brakk_field_footwear.glb",
+      "runtime_glb": "../../web/assets/models/brakk_field_footwear.glb",
+      "slot": "footwear",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_field_headwear",
+      "name": "Ch 01 Field Headwear",
+      "glb": "brakk_field_headwear.glb",
+      "runtime_glb": "../../web/assets/models/brakk_field_headwear.glb",
+      "slot": "headwear",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_field_lower",
+      "name": "Ch 01 Field Lower",
+      "glb": "brakk_field_lower.glb",
+      "runtime_glb": "../../web/assets/models/brakk_field_lower.glb",
+      "slot": "lower",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_field_top",
+      "name": "Ch 01 Field Top",
+      "glb": "brakk_field_top.glb",
+      "runtime_glb": "../../web/assets/models/brakk_field_top.glb",
+      "slot": "top",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_noble_footwear",
+      "name": "Ch 01 Noble Footwear",
+      "glb": "brakk_noble_footwear.glb",
+      "runtime_glb": "../../web/assets/models/brakk_noble_footwear.glb",
+      "slot": "footwear",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_noble_headwear",
+      "name": "Ch 01 Noble Headwear",
+      "glb": "brakk_noble_headwear.glb",
+      "runtime_glb": "../../web/assets/models/brakk_noble_headwear.glb",
+      "slot": "headwear",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_noble_lower",
+      "name": "Ch 01 Noble Lower",
+      "glb": "brakk_noble_lower.glb",
+      "runtime_glb": "../../web/assets/models/brakk_noble_lower.glb",
+      "slot": "lower",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_noble_top",
+      "name": "Ch 01 Noble Top",
+      "glb": "brakk_noble_top.glb",
+      "runtime_glb": "../../web/assets/models/brakk_noble_top.glb",
+      "slot": "top",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_tavern_footwear",
+      "name": "Ch 01 Tavern Footwear",
+      "glb": "brakk_tavern_footwear.glb",
+      "runtime_glb": "../../web/assets/models/brakk_tavern_footwear.glb",
+      "slot": "footwear",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_tavern_headwear",
+      "name": "Ch 01 Tavern Headwear",
+      "glb": "brakk_tavern_headwear.glb",
+      "runtime_glb": "../../web/assets/models/brakk_tavern_headwear.glb",
+      "slot": "headwear",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_tavern_lower",
+      "name": "Ch 01 Tavern Lower",
+      "glb": "brakk_tavern_lower.glb",
+      "runtime_glb": "../../web/assets/models/brakk_tavern_lower.glb",
+      "slot": "lower",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "brakk_tavern_top",
+      "name": "Ch 01 Tavern Top",
+      "glb": "brakk_tavern_top.glb",
+      "runtime_glb": "../../web/assets/models/brakk_tavern_top.glb",
+      "slot": "top",
+      "for": "brakk",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_hair_01_short_crop",
+      "name": "Hair 01 Short Crop",
+      "glb": "lyra_hair_01_short_crop.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_01_short_crop.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_02_long_waves",
+      "name": "Hair 02 Long Waves",
+      "glb": "lyra_hair_02_long_waves.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_02_long_waves.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_03_side_braid",
+      "name": "Hair 03 Side Braid",
+      "glb": "lyra_hair_03_side_braid.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_03_side_braid.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_04_twin_braids",
+      "name": "Hair 04 Twin Braids",
+      "glb": "lyra_hair_04_twin_braids.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_04_twin_braids.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_05_topknot",
+      "name": "Hair 05 Topknot",
+      "glb": "lyra_hair_05_topknot.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_05_topknot.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_06_textured_curls",
+      "name": "Hair 06 Textured Curls",
+      "glb": "lyra_hair_06_textured_curls.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_06_textured_curls.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_07_swept_undercut",
+      "name": "Hair 07 Swept Undercut",
+      "glb": "lyra_hair_07_swept_undercut.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_07_swept_undercut.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_hair_08_shoulder_bob",
+      "name": "Hair 08 Shoulder Bob",
+      "glb": "lyra_hair_08_shoulder_bob.glb",
+      "runtime_glb": "../../web/assets/models/lyra_hair_08_shoulder_bob.glb",
+      "slot": "hair",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": true
+    },
+    {
+      "id": "lyra_field_footwear",
+      "name": "Ch 02 Field Footwear",
+      "glb": "lyra_field_footwear.glb",
+      "runtime_glb": "../../web/assets/models/lyra_field_footwear.glb",
+      "slot": "footwear",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_field_headwear",
+      "name": "Ch 02 Field Headwear",
+      "glb": "lyra_field_headwear.glb",
+      "runtime_glb": "../../web/assets/models/lyra_field_headwear.glb",
+      "slot": "headwear",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_field_lower",
+      "name": "Ch 02 Field Lower",
+      "glb": "lyra_field_lower.glb",
+      "runtime_glb": "../../web/assets/models/lyra_field_lower.glb",
+      "slot": "lower",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_field_top",
+      "name": "Ch 02 Field Top",
+      "glb": "lyra_field_top.glb",
+      "runtime_glb": "../../web/assets/models/lyra_field_top.glb",
+      "slot": "top",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_noble_footwear",
+      "name": "Ch 02 Noble Footwear",
+      "glb": "lyra_noble_footwear.glb",
+      "runtime_glb": "../../web/assets/models/lyra_noble_footwear.glb",
+      "slot": "footwear",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_noble_headwear",
+      "name": "Ch 02 Noble Headwear",
+      "glb": "lyra_noble_headwear.glb",
+      "runtime_glb": "../../web/assets/models/lyra_noble_headwear.glb",
+      "slot": "headwear",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_noble_lower",
+      "name": "Ch 02 Noble Lower",
+      "glb": "lyra_noble_lower.glb",
+      "runtime_glb": "../../web/assets/models/lyra_noble_lower.glb",
+      "slot": "lower",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_noble_top",
+      "name": "Ch 02 Noble Top",
+      "glb": "lyra_noble_top.glb",
+      "runtime_glb": "../../web/assets/models/lyra_noble_top.glb",
+      "slot": "top",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_tavern_footwear",
+      "name": "Ch 02 Tavern Footwear",
+      "glb": "lyra_tavern_footwear.glb",
+      "runtime_glb": "../../web/assets/models/lyra_tavern_footwear.glb",
+      "slot": "footwear",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_tavern_headwear",
+      "name": "Ch 02 Tavern Headwear",
+      "glb": "lyra_tavern_headwear.glb",
+      "runtime_glb": "../../web/assets/models/lyra_tavern_headwear.glb",
+      "slot": "headwear",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_tavern_lower",
+      "name": "Ch 02 Tavern Lower",
+      "glb": "lyra_tavern_lower.glb",
+      "runtime_glb": "../../web/assets/models/lyra_tavern_lower.glb",
+      "slot": "lower",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    },
+    {
+      "id": "lyra_tavern_top",
+      "name": "Ch 02 Tavern Top",
+      "glb": "lyra_tavern_top.glb",
+      "runtime_glb": "../../web/assets/models/lyra_tavern_top.glb",
+      "slot": "top",
+      "for": "lyra",
+      "scheme_slot": true,
+      "skinning": "body joint palette by bone name; identical bind matrices",
+      "secondary_bones_collapsed_to_head": false
+    }
+  ],
+  "schemes": [
+    {
+      "id": "oil-teal",
+      "name": "Oil Teal",
+      "colours": {
+        "primary": "#10141B",
+        "secondary": "#303742",
+        "accent": "#39CFBE",
+        "skin_tint": "#D4A07C",
+        "hair_tint": "#594131",
+        "clothing_tint": "#375F62",
+        "emissive_accent": "#4DEBDD"
+      }
+    },
+    {
+      "id": "violet-flare",
+      "name": "Violet Flare",
+      "colours": {
+        "primary": "#11121B",
+        "secondary": "#33303D",
+        "accent": "#A884F3",
+        "skin_tint": "#BF896B",
+        "hair_tint": "#352C3E",
+        "clothing_tint": "#57516B",
+        "emissive_accent": "#BE94FF"
+      }
+    },
+    {
+      "id": "copper-tide",
+      "name": "Copper Tide",
+      "colours": {
+        "primary": "#171518",
+        "secondary": "#493831",
+        "accent": "#D79260",
+        "skin_tint": "#E3B390",
+        "hair_tint": "#5A3728",
+        "clothing_tint": "#614E45",
+        "emissive_accent": "#FFA86A"
+      }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "colours": {
+        "primary": "#10171B",
+        "secondary": "#243C41",
+        "accent": "#65D8C5",
+        "skin_tint": "#C68F6E",
+        "hair_tint": "#353331",
+        "clothing_tint": "#425A51",
+        "emissive_accent": "#80FFE5"
+      }
+    },
+    {
+      "id": "blue-hour",
+      "name": "Blue Hour",
+      "colours": {
+        "primary": "#111622",
+        "secondary": "#293B58",
+        "accent": "#70B8F4",
+        "skin_tint": "#D8A889",
+        "hair_tint": "#2C2A31",
+        "clothing_tint": "#445777",
+        "emissive_accent": "#75CFFF"
+      }
+    },
+    {
+      "id": "rose-film",
+      "name": "Rose Film",
+      "colours": {
+        "primary": "#1D151E",
+        "secondary": "#533A4D",
+        "accent": "#E59BC6",
+        "skin_tint": "#D5A48B",
+        "hair_tint": "#5D3B42",
+        "clothing_tint": "#7A596D",
+        "emissive_accent": "#FFB2D7"
+      }
+    },
+    {
+      "id": "amethyst-ash",
+      "name": "Amethyst Ash",
+      "colours": {
+        "primary": "#1A1722",
+        "secondary": "#3E364F",
+        "accent": "#AB92D9",
+        "skin_tint": "#AB755C",
+        "hair_tint": "#272632",
+        "clothing_tint": "#5B5369",
+        "emissive_accent": "#CDB4FF"
+      }
+    },
+    {
+      "id": "verdigris",
+      "name": "Verdigris",
+      "colours": {
+        "primary": "#101A1A",
+        "secondary": "#34514B",
+        "accent": "#8ECCA9",
+        "skin_tint": "#DAAA86",
+        "hair_tint": "#493526",
+        "clothing_tint": "#61765E",
+        "emissive_accent": "#A9F1C5"
+      }
+    },
+    {
+      "id": "golden-signal",
+      "name": "Golden Signal",
+      "colours": {
+        "primary": "#1D1A16",
+        "secondary": "#504637",
+        "accent": "#E8C576",
+        "skin_tint": "#BD8565",
+        "hair_tint": "#3B2A22",
+        "clothing_tint": "#756449",
+        "emissive_accent": "#FFE095"
+      }
+    },
+    {
+      "id": "midnight-plum",
+      "name": "Midnight Plum",
+      "colours": {
+        "primary": "#16131F",
+        "secondary": "#3E304C",
+        "accent": "#C888D5",
+        "skin_tint": "#D1A189",
+        "hair_tint": "#302435",
+        "clothing_tint": "#66516F",
+        "emissive_accent": "#E5A4F2"
+      }
+    },
+    {
+      "id": "peacock",
+      "name": "Peacock",
+      "colours": {
+        "primary": "#10181D",
+        "secondary": "#23444B",
+        "accent": "#56B8C3",
+        "skin_tint": "#AC745B",
+        "hair_tint": "#292D2D",
+        "clothing_tint": "#396270",
+        "emissive_accent": "#79E4E8"
+      }
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "colours": {
+        "primary": "#1C1517",
+        "secondary": "#513332",
+        "accent": "#DB7C69",
+        "skin_tint": "#DAAA85",
+        "hair_tint": "#493024",
+        "clothing_tint": "#775248",
+        "emissive_accent": "#FFA18D"
+      }
+    },
+    {
+      "id": "moonstone",
+      "name": "Moonstone",
+      "colours": {
+        "primary": "#181B22",
+        "secondary": "#414650",
+        "accent": "#A7BAD2",
+        "skin_tint": "#DAB39A",
+        "hair_tint": "#51473E",
+        "clothing_tint": "#6F7886",
+        "emissive_accent": "#D0E4FF"
+      }
+    },
+    {
+      "id": "moss-circuit",
+      "name": "Moss Circuit",
+      "colours": {
+        "primary": "#141B17",
+        "secondary": "#394A3C",
+        "accent": "#A7C67C",
+        "skin_tint": "#BA886D",
+        "hair_tint": "#443827",
+        "clothing_tint": "#617352",
+        "emissive_accent": "#C8EF91"
+      }
+    },
+    {
+      "id": "ink-sapphire",
+      "name": "Ink Sapphire",
+      "colours": {
+        "primary": "#111622",
+        "secondary": "#2B3653",
+        "accent": "#638DDF",
+        "skin_tint": "#D6A37D",
+        "hair_tint": "#252B3A",
+        "clothing_tint": "#46587B",
+        "emissive_accent": "#87B4FF"
+      }
+    },
+    {
+      "id": "sunset-alloy",
+      "name": "Sunset Alloy",
+      "colours": {
+        "primary": "#21171A",
+        "secondary": "#55373F",
+        "accent": "#E49A86",
+        "skin_tint": "#A96F58",
+        "hair_tint": "#3A2521",
+        "clothing_tint": "#805C58",
+        "emissive_accent": "#FFB09D"
+      }
+    },
+    {
+      "id": "orchid-shift",
+      "name": "Orchid Shift",
+      "colours": {
+        "primary": "#1B1620",
+        "secondary": "#483A50",
+        "accent": "#D1A1E3",
+        "skin_tint": "#D8AB8D",
+        "hair_tint": "#4E3546",
+        "clothing_tint": "#765F79",
+        "emissive_accent": "#EEC3FF"
+      }
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "colours": {
+        "primary": "#121B20",
+        "secondary": "#33515A",
+        "accent": "#9CD8DC",
+        "skin_tint": "#C59478",
+        "hair_tint": "#403735",
+        "clothing_tint": "#5D8386",
+        "emissive_accent": "#B9FAF7"
+      }
+    },
+    {
+      "id": "brass-obsidian",
+      "name": "Brass Obsidian",
+      "colours": {
+        "primary": "#181716",
+        "secondary": "#4F4635",
+        "accent": "#CFAE6A",
+        "skin_tint": "#B77D60",
+        "hair_tint": "#322720",
+        "clothing_tint": "#74644A",
+        "emissive_accent": "#F3D38A"
+      }
+    },
+    {
+      "id": "petrol-sheen",
+      "name": "Petrol Sheen",
+      "colours": {
+        "primary": "#11171B",
+        "secondary": "#30434E",
+        "accent": "#82B6B6",
+        "skin_tint": "#DCAD90",
+        "hair_tint": "#49382E",
+        "clothing_tint": "#536F76",
+        "emissive_accent": "#A3E8E0"
+      }
+    }
+  ]
+}

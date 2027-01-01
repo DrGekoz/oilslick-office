@@ -1,0 +1,534 @@
+[
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-01-STUBBLE.fbx",
+    "glb": "brakk_beard_01_stubble.glb",
+    "bytes": 391784,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-02-SHORT-BEARD.fbx",
+    "glb": "brakk_beard_02_short_beard.glb",
+    "bytes": 373940,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-03-FULL-BEARD.fbx",
+    "glb": "brakk_beard_03_full_beard.glb",
+    "bytes": 394724,
+    "extra_bones_collapsed_to_head": [
+      "beard_1_end",
+      "beard_1_mid",
+      "beard_1_root",
+      "beard_1_tip",
+      "beard_2_end",
+      "beard_2_mid",
+      "beard_2_root",
+      "beard_2_tip",
+      "beard_3_end",
+      "beard_3_mid",
+      "beard_3_root",
+      "beard_3_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-04-MOUSTACHE.fbx",
+    "glb": "brakk_beard_04_moustache.glb",
+    "bytes": 134312,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-05-GOATEE.fbx",
+    "glb": "brakk_beard_05_goatee.glb",
+    "bytes": 310380,
+    "extra_bones_collapsed_to_head": [
+      "beard_1_end",
+      "beard_1_mid",
+      "beard_1_root",
+      "beard_1_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-06-FORKED-BEARD.fbx",
+    "glb": "brakk_beard_06_forked_beard.glb",
+    "bytes": 431620,
+    "extra_bones_collapsed_to_head": [
+      "beard_1_end",
+      "beard_1_mid",
+      "beard_1_root",
+      "beard_1_tip",
+      "beard_2_end",
+      "beard_2_mid",
+      "beard_2_root",
+      "beard_2_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-07-BRAIDED-BEARD.fbx",
+    "glb": "brakk_beard_07_braided_beard.glb",
+    "bytes": 586416,
+    "extra_bones_collapsed_to_head": [
+      "beard_1_end",
+      "beard_1_mid",
+      "beard_1_root",
+      "beard_1_tip",
+      "beard_2_end",
+      "beard_2_mid",
+      "beard_2_root",
+      "beard_2_tip",
+      "beard_3_end",
+      "beard_3_mid",
+      "beard_3_root",
+      "beard_3_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-FACIAL-HAIR-08-SIDEBURNS.fbx",
+    "glb": "brakk_beard_08_sideburns.glb",
+    "bytes": 275312,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-01-SHORT-CROP.fbx",
+    "glb": "brakk_hair_01_short_crop.glb",
+    "bytes": 475180,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-02-LONG-WAVES.fbx",
+    "glb": "brakk_hair_02_long_waves.glb",
+    "bytes": 463464,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip",
+      "hair_3_end",
+      "hair_3_mid",
+      "hair_3_root",
+      "hair_3_tip",
+      "hair_4_end",
+      "hair_4_mid",
+      "hair_4_root",
+      "hair_4_tip",
+      "hair_5_end",
+      "hair_5_mid",
+      "hair_5_root",
+      "hair_5_tip",
+      "hair_6_end",
+      "hair_6_mid",
+      "hair_6_root",
+      "hair_6_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-03-SIDE-BRAID.fbx",
+    "glb": "brakk_hair_03_side_braid.glb",
+    "bytes": 515468,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-04-TWIN-BRAIDS.fbx",
+    "glb": "brakk_hair_04_twin_braids.glb",
+    "bytes": 583736,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-05-TOPKNOT.fbx",
+    "glb": "brakk_hair_05_topknot.glb",
+    "bytes": 408696,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-06-TEXTURED-CURLS.fbx",
+    "glb": "brakk_hair_06_textured_curls.glb",
+    "bytes": 502164,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip",
+      "hair_3_end",
+      "hair_3_mid",
+      "hair_3_root",
+      "hair_3_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-07-SWEPT-UNDERCUT.fbx",
+    "glb": "brakk_hair_07_swept_undercut.glb",
+    "bytes": 363196,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Hair/CAST-HAIR-08-SHOULDER-BOB.fbx",
+    "glb": "brakk_hair_08_shoulder_bob.glb",
+    "bytes": 376556,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip",
+      "hair_3_end",
+      "hair_3_mid",
+      "hair_3_root",
+      "hair_3_tip",
+      "hair_4_end",
+      "hair_4_mid",
+      "hair_4_root",
+      "hair_4_tip"
+    ]
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-FIELD-FOOTWEAR.fbx",
+    "glb": "brakk_field_footwear.glb",
+    "bytes": 983056,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-FIELD-HEADWEAR.fbx",
+    "glb": "brakk_field_headwear.glb",
+    "bytes": 821264,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-FIELD-LOWER.fbx",
+    "glb": "brakk_field_lower.glb",
+    "bytes": 1710216,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-FIELD-TOP.fbx",
+    "glb": "brakk_field_top.glb",
+    "bytes": 1805720,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-NOBLE-FOOTWEAR.fbx",
+    "glb": "brakk_noble_footwear.glb",
+    "bytes": 848448,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-NOBLE-HEADWEAR.fbx",
+    "glb": "brakk_noble_headwear.glb",
+    "bytes": 462772,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-NOBLE-LOWER.fbx",
+    "glb": "brakk_noble_lower.glb",
+    "bytes": 1681900,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-NOBLE-TOP.fbx",
+    "glb": "brakk_noble_top.glb",
+    "bytes": 1809500,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-TAVERN-FOOTWEAR.fbx",
+    "glb": "brakk_tavern_footwear.glb",
+    "bytes": 1007332,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-TAVERN-HEADWEAR.fbx",
+    "glb": "brakk_tavern_headwear.glb",
+    "bytes": 489328,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-TAVERN-LOWER.fbx",
+    "glb": "brakk_tavern_lower.glb",
+    "bytes": 1624868,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-01/Wardrobe/CAST-CH-01-TAVERN-TOP.fbx",
+    "glb": "brakk_tavern_top.glb",
+    "bytes": 1625016,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-01-SHORT-CROP.fbx",
+    "glb": "lyra_hair_01_short_crop.glb",
+    "bytes": 445300,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-02-LONG-WAVES.fbx",
+    "glb": "lyra_hair_02_long_waves.glb",
+    "bytes": 491584,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip",
+      "hair_3_end",
+      "hair_3_mid",
+      "hair_3_root",
+      "hair_3_tip",
+      "hair_4_end",
+      "hair_4_mid",
+      "hair_4_root",
+      "hair_4_tip",
+      "hair_5_end",
+      "hair_5_mid",
+      "hair_5_root",
+      "hair_5_tip",
+      "hair_6_end",
+      "hair_6_mid",
+      "hair_6_root",
+      "hair_6_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-03-SIDE-BRAID.fbx",
+    "glb": "lyra_hair_03_side_braid.glb",
+    "bytes": 513992,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-04-TWIN-BRAIDS.fbx",
+    "glb": "lyra_hair_04_twin_braids.glb",
+    "bytes": 587596,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-05-TOPKNOT.fbx",
+    "glb": "lyra_hair_05_topknot.glb",
+    "bytes": 406632,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-06-TEXTURED-CURLS.fbx",
+    "glb": "lyra_hair_06_textured_curls.glb",
+    "bytes": 529416,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip",
+      "hair_3_end",
+      "hair_3_mid",
+      "hair_3_root",
+      "hair_3_tip",
+      "hair_4_end",
+      "hair_4_mid",
+      "hair_4_root",
+      "hair_4_tip",
+      "hair_5_end",
+      "hair_5_mid",
+      "hair_5_root",
+      "hair_5_tip",
+      "hair_6_end",
+      "hair_6_mid",
+      "hair_6_root",
+      "hair_6_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-07-SWEPT-UNDERCUT.fbx",
+    "glb": "lyra_hair_07_swept_undercut.glb",
+    "bytes": 344948,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Hair/CAST-HAIR-08-SHOULDER-BOB.fbx",
+    "glb": "lyra_hair_08_shoulder_bob.glb",
+    "bytes": 379564,
+    "extra_bones_collapsed_to_head": [
+      "hair_1_end",
+      "hair_1_mid",
+      "hair_1_root",
+      "hair_1_tip",
+      "hair_2_end",
+      "hair_2_mid",
+      "hair_2_root",
+      "hair_2_tip",
+      "hair_3_end",
+      "hair_3_mid",
+      "hair_3_root",
+      "hair_3_tip",
+      "hair_4_end",
+      "hair_4_mid",
+      "hair_4_root",
+      "hair_4_tip",
+      "hair_5_end",
+      "hair_5_mid",
+      "hair_5_root",
+      "hair_5_tip",
+      "hair_6_end",
+      "hair_6_mid",
+      "hair_6_root",
+      "hair_6_tip"
+    ]
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-FIELD-FOOTWEAR.fbx",
+    "glb": "lyra_field_footwear.glb",
+    "bytes": 992552,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-FIELD-HEADWEAR.fbx",
+    "glb": "lyra_field_headwear.glb",
+    "bytes": 668620,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-FIELD-LOWER.fbx",
+    "glb": "lyra_field_lower.glb",
+    "bytes": 1699288,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-FIELD-TOP.fbx",
+    "glb": "lyra_field_top.glb",
+    "bytes": 1649504,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-NOBLE-FOOTWEAR.fbx",
+    "glb": "lyra_noble_footwear.glb",
+    "bytes": 862588,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-NOBLE-HEADWEAR.fbx",
+    "glb": "lyra_noble_headwear.glb",
+    "bytes": 564184,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-NOBLE-LOWER.fbx",
+    "glb": "lyra_noble_lower.glb",
+    "bytes": 1386312,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-NOBLE-TOP.fbx",
+    "glb": "lyra_noble_top.glb",
+    "bytes": 1619712,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-TAVERN-FOOTWEAR.fbx",
+    "glb": "lyra_tavern_footwear.glb",
+    "bytes": 896816,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-TAVERN-HEADWEAR.fbx",
+    "glb": "lyra_tavern_headwear.glb",
+    "bytes": 474752,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-TAVERN-LOWER.fbx",
+    "glb": "lyra_tavern_lower.glb",
+    "bytes": 1494384,
+    "extra_bones_collapsed_to_head": []
+  },
+  {
+    "source": "CH-02/Wardrobe/CAST-CH-02-TAVERN-TOP.fbx",
+    "glb": "lyra_tavern_top.glb",
+    "bytes": 1417776,
+    "extra_bones_collapsed_to_head": []
+  }
+]
