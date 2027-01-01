@@ -1,4 +1,5 @@
-import {buildTower, chamferMesh, LEVEL, SUN} from './tower-scene.mjs';
+import {buildTower, buildCity, chamferMesh, LEVEL, SUN, MODEL_INSTANCE_FLOATS} from './tower-scene.mjs';
+import {loadTowerPack, MODEL_VERTEX_FLOATS} from './assets-loader.mjs';
 import {sceneWGSL, screenWGSL, volumeWGSL, finishWGSL, dustWGSL} from './tower-shaders.mjs';
 
 // Quality changes the actual work, not the canvas's presentation resolution.
@@ -12,6 +13,14 @@ const HDR = 'rgba16float', DEPTH = 'depth24plus';
 const VERTEX = [
   {arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,offset:i*12,format:'float32x3'}))},
   {arrayStride:64,stepMode:'instance',attributes:[3,4,5,6].map((i,j)=>({shaderLocation:i,offset:j*16,format:'float32x4'}))},
+];
+const MESH_VERTEX = [
+  {arrayStride:MODEL_VERTEX_FLOATS*4,attributes:[
+    {shaderLocation:0,offset:0,format:'float32x3'}, {shaderLocation:1,offset:12,format:'float32x3'},
+    {shaderLocation:2,offset:24,format:'float32x4'}, {shaderLocation:3,offset:40,format:'float32x4'},
+    {shaderLocation:4,offset:56,format:'float32x4'}, {shaderLocation:5,offset:72,format:'float32'},
+  ]},
+  {arrayStride:MODEL_INSTANCE_FLOATS*4,stepMode:'instance',attributes:[6,7,8,9].map((shaderLocation,i)=>({shaderLocation,offset:i*16,format:'float32x4'}))},
 ];
 const norm = v => {const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -58,6 +67,7 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   if(!navigator.gpu) throw new Error('WebGPU is unavailable in this browser. The roster remains available.');
   const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
   if(!adapter) throw new Error('No WebGPU adapter available. The roster remains available.');
+  const pack=await loadTowerPack();
   const device=await adapter.requestDevice(); const context=canvas.getContext('webgpu');
   if(!context){device.destroy();throw new Error('WebGPU canvas unavailable.');}
   const format=navigator.gpu.getPreferredCanvasFormat();
@@ -86,8 +96,12 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
       shadow:device.createRenderPipelineAsync({label:'Sun depth',layout:'auto',
         vertex:{module:scene,entryPoint:'shadowVS',buffers:VERTEX},primitive:{cullMode:'back'},
         depthStencil:{...depthState,depthBias:2,depthBiasSlopeScale:1.65}}),
+      meshShadow:device.createRenderPipelineAsync({label:'Sun depth / GLB instances',layout:'auto',
+        vertex:{module:scene,entryPoint:'meshShadowVS',buffers:MESH_VERTEX},primitive:{cullMode:'back'},
+        depthStencil:{...depthState,depthBias:2,depthBiasSlopeScale:1.65}}),
       sky:render('Night sky',scene,'skyFS',[target,target],{depth:{...depthState,depthCompare:'always',depthWriteEnabled:false}}),
       scene:render('Forward PBR + normals/roughness',scene,'sceneFS',[target,target],{vertex:'sceneVS',buffers:VERTEX,depth:depthState}),
+      meshScene:render('Forward PBR / GLB instances',scene,'sceneFS',[target,target],{vertex:'meshSceneVS',buffers:MESH_VERTEX,depth:depthState}),
       indirect:render('SSAO + SSGI + SSR',screen,'indirectFS',[target,target]),
       volume:render('Shadow-marched volume',volume,'volumeFS',[target]),
       compose:render('HDR / bilateral lighting composite',finish,'composeFS',[target]),
@@ -109,7 +123,7 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   const uniform=buffer('336 byte frame uniform',336,GPUBufferUsage.UNIFORM), uniformData=new Float32Array(84);
   const buf=buffer=>({buffer}); const u=buf(uniform);
   const bind=(name,entries)=>device.createBindGroup({label:name,layout:pipes[name].getBindGroupLayout(0),entries:entries.map(([binding,resource])=>({binding,resource}))});
-  const fixed={sky:bind('sky',[[0,u]]),shadow:bind('shadow',[[0,u]])};
+  const fixed={sky:bind('sky',[[0,u]]),shadow:bind('shadow',[[0,u]]),meshShadow:bind('meshShadow',[[0,u]])};
   const cAttachment=(view,loadOp='clear')=>({view,clearValue:[0,0,0,0],loadOp,storeOp:'store'});
   const dAttachment=view=>({view,depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'});
   let raf=0, alive=true;
@@ -117,6 +131,17 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   function fail(message) {if(!alive)return;alive=false;cancelAnimationFrame(raf);report(message);}
   device.addEventListener('uncapturederror',e=>{console.error('Tower WebGPU:',e.error);fail(`WebGPU error: ${e.error.message}`);},{signal:listeners.signal});
   device.lost.then(info=>{if(info.reason!=='destroyed')fail(`WebGPU device lost: ${info.message || info.reason}`);});
+  const modelGeometry=new Map([...pack].map(([id,{vertices,indices}])=>[id,{
+    vertices:upload(`${id} vertices`,vertices,GPUBufferUsage.VERTEX),
+    indices:upload(`${id} triangles`,indices,GPUBufferUsage.INDEX), indexCount:indices.length,
+  }]));
+  const uploadBatches=batches=>[...batches].map(([id,data])=>({id,...modelGeometry.get(id),
+    instances:upload(`${id} placements`,data,GPUBufferUsage.VERTEX),count:data.length/MODEL_INSTANCE_FLOATS,
+  }));
+  const cityPlan=buildCity(pack);
+  const city={buffer:upload('Distant city instances',cityPlan.boxes,GPUBufferUsage.VERTEX),count:cityPlan.boxes.length/16,
+    models:uploadBatches(cityPlan.models)};
+  pack.clear(); // CPU copies are no longer needed after the immutable geometry upload.
   let content=null, rt=null, shadowDirty=true, lightVP=sunMatrix(1), floorCount=1, deskPoints=new Map(), currentLayout='';
   let settings={quality:'medium',motion:false,motionStrength:.45,dof:true,dofStrength:.34};
   let selected=null, focus=0, yaw=.35,pitch=.225,zoom=1, previous=null, previousTime=0;
@@ -166,24 +191,31 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   }
   function bindContent() {
     if(!rt||!content)return;
-    rt.binds.scene=bind('scene',[[0,u],[1,rt.sh],[2,comparison],[3,buf(content.irradiance)]]);
+    const inputs=[[0,u],[1,rt.sh],[2,comparison],[3,buf(content.irradiance)]];
+    rt.binds.scene=bind('scene',inputs);
+    rt.binds.meshScene=bind('meshScene',inputs);
     rt.binds.dust=bind('dust',[[0,u],[2,rt.d],[3,rt.sh],[4,comparison],[5,buf(content.particles)]]);
   }
-  let city=null;
   function update(layout) {
     const fingerprint=JSON.stringify(layout.floors.map(f=>[f.tier,...f.seats.map(a=>a?[a.id,a.status]:null)]));
     if(currentLayout===fingerprint)return;
     const scene=buildTower(layout);
     floorCount=Math.max(1,layout.floors.length);deskPoints=scene.desks;lightVP=sunMatrix(floorCount);
-    const shell=upload('Cutaway modules and furniture',scene.shell,GPUBufferUsage.VERTEX);
-    if(!city) city={buffer:upload('City instances',scene.city,GPUBufferUsage.VERTEX),count:scene.city.length/16};
+    const shell=upload('Cutaway accents and occupants',scene.shell,GPUBufferUsage.VERTEX);
+    const models=uploadBatches(scene.models);
     const irradiance=upload('Baked floors, 18 probes each',scene.coefficients,GPUBufferUsage.STORAGE);
     const particles=buffer('512 possible dust motes per floor',floorCount*512*16,GPUBufferUsage.STORAGE);
-    if(content) for(const b of [content.shell,content.irradiance,content.particles]) b.destroy();
-    content={shell,irradiance,particles,count:scene.shell.length/16,advect:bind('advect',[[0,u],[1,buf(particles)]])};
+    if(content) for(const b of [content.shell,content.irradiance,content.particles,...content.models.map(m=>m.instances)]) b.destroy();
+    content={shell,models,irradiance,particles,count:scene.shell.length/16,advect:bind('advect',[[0,u],[1,buf(particles)]])};
     currentLayout=fingerprint; shadowDirty=true;bindContent();
   }
   function boxDraw(pass,source,count) {pass.setVertexBuffer(0,vertices);pass.setVertexBuffer(1,source);pass.draw(vertexCount,count);}
+  function modelDraw(pass,batches) {
+    for(const mesh of batches) {
+      pass.setVertexBuffer(0,mesh.vertices);pass.setVertexBuffer(1,mesh.instances);
+      pass.setIndexBuffer(mesh.indices,'uint32');pass.drawIndexed(mesh.indexCount,mesh.count);
+    }
+  }
   function post(encoder,name,outputs) {
     const pass=encoder.beginRenderPass({label:name,colorAttachments:outputs.map(v=>cAttachment(v))});
     pass.setPipeline(pipes[name]);pass.setBindGroup(0,rt.binds[name]);pass.draw(3);pass.end();
@@ -226,12 +258,16 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
     const encoder=device.createCommandEncoder({label:'OilSlick frame'});
     if(shadowDirty){
       const pass=encoder.beginRenderPass({label:'Static sunlight map',colorAttachments:[],depthStencilAttachment:dAttachment(rt.sh)});
-      pass.setPipeline(pipes.shadow);pass.setBindGroup(0,fixed.shadow);boxDraw(pass,content.shell,content.count);pass.end();shadowDirty=false;
+      pass.setPipeline(pipes.shadow);pass.setBindGroup(0,fixed.shadow);boxDraw(pass,content.shell,content.count);
+      pass.setPipeline(pipes.meshShadow);pass.setBindGroup(0,fixed.meshShadow);modelDraw(pass,content.models);
+      pass.end();shadowDirty=false;
     }
     {
       const pass=encoder.beginRenderPass({label:'HDR and material geometry',colorAttachments:[cAttachment(rt.raw),cAttachment(rt.g)],depthStencilAttachment:dAttachment(rt.d)});
       pass.setPipeline(pipes.sky);pass.setBindGroup(0,fixed.sky);pass.draw(3);
-      pass.setPipeline(pipes.scene);pass.setBindGroup(0,rt.binds.scene);boxDraw(pass,city.buffer,city.count);boxDraw(pass,content.shell,content.count);pass.end();
+      pass.setPipeline(pipes.meshScene);pass.setBindGroup(0,rt.binds.meshScene);modelDraw(pass,content.models);
+      pass.setPipeline(pipes.scene);pass.setBindGroup(0,rt.binds.scene);boxDraw(pass,content.shell,content.count);boxDraw(pass,city.buffer,city.count);
+      pass.setPipeline(pipes.meshScene);pass.setBindGroup(0,rt.binds.meshScene);modelDraw(pass,city.models);pass.end();
     }
     post(encoder,'indirect',[rt.gi,rt.ssr]);post(encoder,'volume',[rt.air]);post(encoder,'compose',[rt.hdr]);
     {

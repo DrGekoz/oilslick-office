@@ -61,10 +61,41 @@ struct SceneVertex {
   @builtin(position) p: vec4f, @location(0) w: vec3f, @location(1) n: vec3f,
   @location(2) @interpolate(flat) color: vec4f, @location(3) @interpolate(flat) props: vec4f,
   @location(4) local: vec3f,
+  @location(5) @interpolate(flat) pbr: vec4f,
+  @location(6) @interpolate(flat) emission: vec3f,
+  @location(7) @interpolate(flat) filmRange: vec3f,
 };
 @vertex fn sceneVS(i: Vertex) -> SceneVertex {
   let w=vertexWorld(i);
-  return SceneVertex(f.vp*vec4f(w,1),w,i.n,i.color,vec4f(i.centre.w,i.extents.w,i.detail.yz),(w-i.centre.xyz)/i.extents.xyz);
+  return SceneVertex(f.vp*vec4f(w,1),w,i.n,i.color,vec4f(i.centre.w,i.extents.w,i.detail.yz),
+    (w-i.centre.xyz)/i.extents.xyz,vec4f(-1),vec3f(0),vec3f(0));
+}
+// 76-byte static mesh vertex; 64-byte instance, matching assets-loader/tower-scene.
+struct MeshVertex {
+  @location(0) p: vec3f, @location(1) n: vec3f,
+  @location(2) baseRough: vec4f, @location(3) emissionMetal: vec4f,
+  @location(4) film: vec4f, @location(5) coat: f32,
+  @location(6) centre: vec4f, @location(7) scale: vec4f,
+  @location(8) rotation: vec4f, @location(9) tint: vec4f,
+};
+fn yaw(v: vec3f,r: vec2f) -> vec3f {
+  return vec3f(r.x*v.x+r.y*v.z,v.y,r.x*v.z-r.y*v.x);
+}
+fn meshWorld(i: MeshVertex) -> vec3f {
+  return i.centre.xyz+yaw(i.p*i.scale.xyz,i.rotation.xy);
+}
+@vertex fn meshShadowVS(i: MeshVertex) -> @builtin(position) vec4f {
+  return f.lightVP*vec4f(meshWorld(i),1);
+}
+@vertex fn meshSceneVS(i: MeshVertex) -> SceneVertex {
+  let w=meshWorld(i);
+  // Inverse transpose for scaled slabs, walls and skyline masses. Normalize in the
+  // fragment after interpolation so the original smooth/hard GLB normals survive.
+  let n=yaw(i.n/i.scale.xyz,i.rotation.xy);
+  return SceneVertex(f.vp*vec4f(w,1),w,n,vec4f(i.baseRough.rgb*i.tint.rgb,0),
+    vec4f(i.centre.w,i.scale.w,i.rotation.zw),i.p,
+    vec4f(i.baseRough.w,i.emissionMetal.w,i.coat,i.film.x),
+    i.emissionMetal.rgb*i.tint.w*mix(vec3f(1),i.tint.rgb,.4),i.film.yzw);
 }
 `;
 export const sceneWGSL = frame + fullscreen + geometry + /* wgsl */ `
@@ -128,10 +159,10 @@ fn environment(r: vec3f,rough: f32) -> vec3f {
   return vec3f(.034,.049,.092)*(.63+.37*r.y)+vec3f(.083,.115,.21)*horizon
     +vec3f(.51,.67,.94)*panel+vec3f(.32,.11,.24)*city;
 }
-fn film(cosine: f32,thickness: f32) -> vec3f {
+fn film(cosine: f32,thickness: f32,ior: f32) -> vec3f {
   // Round-trip optical path across a dielectric film, sampled in R/G/B bands.
-  let cosRefracted=sqrt(1.-(1.-cosine*cosine)/(1.43*1.43));
-  let path=2.*1.43*thickness*cosRefracted;
+  let cosRefracted=sqrt(max(0.,1.-(1.-cosine*cosine)/(ior*ior)));
+  let path=2.*ior*thickness*cosRefracted;
   return .21+.79*(.5+.5*cos(tau*path/vec3f(650,530,460)+vec3f(.06,.1,.14)));
 }
 fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
@@ -144,7 +175,7 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
   return c*masks.x*masks.y*step(.54,k)*(.18+.92*rnd(id*1.19+seed));
 }
 @fragment fn sceneFS(i: SceneVertex) -> GBuffer {
-  let kind=i32(i.props.y+.5);
+  let kind=i32(i.props.y+.5); let authored=i.pbr.x>=0.;
   let gn=normalize(i.n); let v=normalize(f.eyeTime.xyz-i.w);
   let nL=sat(dot(gn,f.sunLevels.xyz));
   let side=select(i.w.xy,i.w.zy,abs(gn.x)>.5);
@@ -154,6 +185,12 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
     let windows=windowGrid(side,i.props.w,footprint)*sat(1.-abs(gn.y)*3.);
     let sill=.73+.27*smoothstep(.04,.13,abs(fract(side.y/.84)-.5));
     let color=i.color.rgb*(.47+.70*nL)*sill+windows*(.51-i.props.z*.095);
+    return GBuffer(vec4f(skylineFog(i.w,color),1),vec4f(gn,.94));
+  }
+  if(kind==12) {
+    // Near-city windows are real emissive GLB slots. Use the same aerial perspective
+    // as the cheaper far ring, without spending the office shadow/probe work here.
+    let color=i.color.rgb*(.52+.84*nL)+i.emission;
     return GBuffer(vec4f(skylineFog(i.w,color),1),vec4f(gn,.94));
   }
   if(kind==11) {
@@ -188,6 +225,16 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
     case 10: {rough=.57;metal=.0;detail=.018;}
     default: {}
   }
+  if(authored) {
+    rough=clamp(i.pbr.x,.085,1.);metal=clamp(i.pbr.y,0.,1.);
+    detail=select(.013,.006,kind==1||kind==7);
+    if(kind==1) {
+      // Tiles and seams are geometry on the slab. Keep the old subtle stone veins,
+      // not the greybox's procedural tile grid which would double the authored seams.
+      base=i.color.rgb*(1.+grain*.08)+marbling*vec3f(.016,.021,.031);
+      rough=mix(rough,.115,i.pbr.z*.85);
+    }
+  }
   let micro=noise(tri*17.+i.props.zz+vec2f(.273,.563))-.5;
   let tangent=normalize(cross(select(vec3f(0,1,0),vec3f(0,0,1),abs(gn.y)>.88),gn));
   let n=normalize(gn+(tangent*grain+cross(gn,tangent)*micro)*detail*fade*5.);
@@ -196,9 +243,13 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
   let nh=sat(dot(n,halfVec)); let vh=sat(dot(v,halfVec));
   var f0=mix(vec3f(.04),base,metal);
   if(kind==1) { f0=max(f0,vec3f(.055,.069,.087)); }
-  if(kind==2) {
-    let interference=film(nv,302.+130.*noise(tri*.39+i.props.zz));
-    f0=mix(f0,mix(vec3f(luminance(interference)),interference,.64),.48);
+  let filmWeight=select(select(0.,1.,kind==2),i.pbr.w,authored);
+  var interference=vec3f(0.);
+  if(filmWeight>.0) {
+    let shimmer=noise(tri*.57+i.props.zz);
+    let thickness=select(302.+130.*shimmer,mix(i.filmRange.x,i.filmRange.y,shimmer),authored);
+    interference=film(nv,thickness,select(1.43,i.filmRange.z,authored));
+    f0=mix(f0,mix(vec3f(luminance(interference)),interference,.72),.51*filmWeight);
   }
   let F=fresnel(f0,vh);
   let a2=pow(rough,4.);let denom=nh*nh*(a2-1.)+1.;
@@ -214,9 +265,11 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
   var c=direct+base*ambient*(1.-metal*.66)+rim*environment(reflect(-v,n),rough);
   // Wrapped transmission for very thin lit fabric/skin silhouettes, not a full SSS volume.
   if(kind==4||kind==10) {c+=base*vec3f(.09,.029,.016)*pow(sat(dot(-gn,f.sunLevels.xyz)),2.)*(1.-nv);}
-  if(kind==2) {c+=film(nv,295.+155.*noise(tri*.44+i.props.zz))*(.012+.032*pow(1.-nv,3.));}
-  var em=i.color.rgb*i.color.a;
-  if(kind==7) {
+  c+=interference*filmWeight*(.012+.032*pow(1.-nv,3.));
+  if(authored && i.pbr.z>.0) {c+=i.pbr.z*fresnel(vec3f(.04),nv)*environment(reflect(-v,n),.16)*.36;}
+  var em=select(i.color.rgb*i.color.a,i.emission,authored);
+  if(authored && kind==7) { em*=1.+.055*cos(i.props.w*.91+f.eyeTime.w*.55); }
+  if(!authored && kind==7) {
     let uv=i.local.xy*.5+.5;
     let header=smoothstep(.78,.88,uv.y)*.59;
     let row=floor(uv.y*19.); let end=.31+rnd(vec2f(row,i.props.w))*.60;
@@ -226,7 +279,7 @@ fn windowGrid(p: vec2f,seed: f32,footprint: vec2f) -> vec3f {
     em*=col*face*(.95+.05*cos(row*.12+f.eyeTime.w*.55));
   }
   if(i.props.x<0.) {c=skylineFog(i.w,c+em);em=vec3f(0);}
-  return GBuffer(vec4f(c+em,1),vec4f(n,select(rough,-rough,kind==1 && gn.y>.6)));
+  return GBuffer(vec4f(c+em,1),vec4f(n,select(rough,-rough,kind==1 && gn.y>.6 && (!authored||i.pbr.z>.0))));
 }
 `;
 

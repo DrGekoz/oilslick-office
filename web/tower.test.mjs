@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {layoutAgents} from './layout.mjs';
-import {buildTower,chamferMesh,LEVEL,M} from './tower-scene.mjs';
+import {buildTower,chamferMesh,deskAnchor,DESKS_PER_FLOOR_PLACEHOLDER,LEVEL,M} from './tower-scene.mjs';
 import {QUALITY} from './tower.mjs';
 
 const rows = buffer => Array.from({length:buffer.length/16},(_,i)=>buffer.subarray(i*16,i*16+16));

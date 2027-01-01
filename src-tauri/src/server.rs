@@ -28,6 +28,8 @@ pub fn router(port: u16) -> Router {
         .route("/tower.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower.mjs")) }))
         .route("/tower-scene.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower-scene.mjs")) }))
         .route("/tower-shaders.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower-shaders.mjs")) }))
+        .route("/assets-loader.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/assets-loader.mjs")) }))
+        .route("/assets/models/{name}", get(tower_model))
         .route("/roster.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/roster.css")) }))
         .route("/roster.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/roster.js")) }))
         .route("/terminal.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal.js")) }))
@@ -44,6 +46,35 @@ pub fn router(port: u16) -> Router {
         .route("/api/agent/kill_all", post(move |body: axum::body::Bytes| {let b=kill_all.clone(); async move {kill_request(b, body, true).await}}))
         .fallback(fallback)
         .layer(middleware::from_fn_with_state(port, enforce_boundary))
+}
+
+async fn tower_model(axum::extract::Path(name): axum::extract::Path<String>) -> Response {
+    // Exact allowlist, embedded in the exe like the renderer. Never resolve a URL to disk.
+    macro_rules! model {
+        ($id:literal) => { include_bytes!(concat!("../../web/assets/models/", $id, ".glb")).as_slice() };
+    }
+    let bytes = match name.as_str() {
+        "floor-slab.glb" => model!("floor-slab"),
+        "wall-panel.glb" => model!("wall-panel"),
+        "desk.glb" => model!("desk"),
+        "chair.glb" => model!("chair"),
+        "monitor.glb" => model!("monitor"),
+        "keyboard.glb" => model!("keyboard"),
+        "desk-lamp.glb" => model!("desk-lamp"),
+        "elevator-core.glb" => model!("elevator-core"),
+        "server-rack.glb" => model!("server-rack"),
+        "sofa.glb" => model!("sofa"),
+        "exec-desk.glb" => model!("exec-desk"),
+        "planter.glb" => model!("planter"),
+        "office-plant.glb" => model!("office-plant"),
+        "ceiling-light.glb" => model!("ceiling-light"),
+        "skyline-block-a.glb" => model!("skyline-block-a"),
+        "skyline-block-b.glb" => model!("skyline-block-b"),
+        "mug.glb" => model!("mug"),
+        "papers.glb" => model!("papers"),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    ([(header::CONTENT_TYPE, "model/gltf-binary")], bytes).into_response()
 }
 
 async fn kill_request(bridge: crate::bridge::Bridge, body: axum::body::Bytes, all: bool) -> Response {

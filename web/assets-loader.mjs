@@ -52,3 +52,67 @@ export async function loadGLB(url, options) {
   if (!response.ok) throw new Error(`GLB fetch failed: ${response.status} ${url}`);
   return parseGLB(await response.arrayBuffer());
 }
+
+export const TOWER_MODELS = Object.freeze([
+  'floor-slab','wall-panel','desk','chair','monitor','keyboard','desk-lamp','elevator-core','server-rack',
+  'sofa','exec-desk','planter','office-plant','ceiling-light','skyline-block-a','skyline-block-b','mug','papers',
+]);
+// Bake the static pack's material slots into the vertices (no per-slot draw or bind).
+// Each primitive owns its vertices, so flat-interpolated material values won't cross slots.
+export const MODEL_VERTEX_FLOATS = 19;
+export function packStaticMesh(glb) {
+  const root=glb.scenes[glb.scene]?.nodes, node=glb.nodes[root?.[0]];
+  // The pack exporter bakes transforms and emits one identity root; reject a future GLB
+  // with a different contract instead of silently drawing it at the wrong orientation.
+  const identity={translation:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1],matrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]};
+  if(root?.length!==1 || !node || node.children?.length || node.skin!==undefined ||
+    Object.entries(identity).some(([key,v])=>node[key]?.some((n,i)=>Math.abs(n-v[i])>1e-6))) {
+    throw new Error('Expected a static, transform-baked tower GLB');
+  }
+  const primitives=glb.meshes[node.mesh]?.primitives;
+  if(!primitives?.length) throw new Error('No drawable tower GLB primitives');
+  let vertexCount=0,indexCount=0;
+  for(const p of primitives) {
+    const {POSITION,NORMAL}=p.attributes;
+    if(p.mode!==4 || POSITION?.componentType!==5126 || NORMAL?.componentType!==5126 ||
+      POSITION.components!==3 || NORMAL.components!==3 || !POSITION.count || POSITION.count!==NORMAL.count ||
+      !p.indices?.count || p.indices.components!==1 || ![5121,5123,5125].includes(p.indices.componentType) || p.indices.count%3) {
+      throw new Error('Expected indexed triangles with float32 positions and normals');
+    }
+    vertexCount+=POSITION.count;indexCount+=p.indices.count;
+  }
+  const vertices=new Float32Array(vertexCount*MODEL_VERTEX_FLOATS),indices=new Uint32Array(indexCount);
+  const bounds=[[Infinity,Infinity,Infinity],[-Infinity,-Infinity,-Infinity]],slots=[];
+  let vertex=0,index=0;
+  for(const {attributes,indices:source,material} of primitives) {
+    const {POSITION,NORMAL}=attributes, pbr=material?.pbrMetallicRoughness, ext=material?.extensions;
+    const base=pbr?.baseColorFactor??[1,1,1,1];
+    const emissive=(material?.emissiveFactor??[0,0,0]).map(v=>v*(ext?.KHR_materials_emissive_strength?.emissiveStrength??1));
+    const film=ext?.KHR_materials_iridescence, coat=ext?.KHR_materials_clearcoat?.clearcoatFactor??0;
+    const surface=[...base.slice(0,3),pbr?.roughnessFactor??1,...emissive,pbr?.metallicFactor??1,
+      film?.iridescenceFactor??0,film?.iridescenceThicknessMinimum??100,film?.iridescenceThicknessMaximum??400,film?.iridescenceIor??1.3,coat];
+    slots.push({name:material?.name??'',firstIndex:index,indexCount:source.count});
+    for(const j of source.data) {
+      if(j>=POSITION.count) throw new Error('Triangle index outside its GLB primitive');
+      indices[index++]=vertex+j;
+    }
+    for(let j=0;j<POSITION.count;j++,vertex++) {
+      const pos=POSITION.data.subarray(j*3,j*3+3), norm=NORMAL.data.subarray(j*3,j*3+3), offset=vertex*MODEL_VERTEX_FLOATS;
+      vertices.set(pos,offset);vertices.set(norm,offset+3);vertices.set(surface,offset+6);
+      for(let axis=0;axis<3;axis++) {
+        bounds[0][axis]=Math.min(bounds[0][axis],pos[axis]);bounds[1][axis]=Math.max(bounds[1][axis],pos[axis]);
+      }
+    }
+  }
+  return {vertices,indices,bounds,slots};
+}
+
+export async function loadTowerPack() {
+  return new Map(await Promise.all(TOWER_MODELS.map(async id=>{
+    try {
+      return [id,packStaticMesh(await loadGLB(new URL(`./assets/models/${id}.glb`,import.meta.url)))];
+    } catch(error) {
+      throw new Error(`Tower asset ${id}: ${error.message}`,{cause:error});
+    }
+  })));
+}

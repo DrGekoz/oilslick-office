@@ -29,3 +29,23 @@ Glossary for the project. Domain terms only; no implementation detail.
   and beard variants.
 - **v1 / v2** — v1 is the Python + three.js standalone office; v2 is the Rust
   + WebGPU rebuild in this repo.
+
+## v3 terms
+
+- **Provider** — one source of live agent activity: `hermes` (pixel-office
+  plugin), `codex` (`~/.codex/sessions` rollouts), `claude` (`~/.claude/projects`
+  transcripts). All feeds run at once; each agent record carries its provider.
+- **Feed / reader** — the Rust module that reads one provider's files
+  incrementally and turns them into AgentRecords.
+- **Grid** — the Lemonade-style working view: workspaces, a resizable cell
+  grid, terminal cells. The second view next to the 3D **Office** view.
+- **Workspace** — one project folder plus its tab, colour and grid; Lemonade's
+  unit of organisation.
+- **Cell** — one slot in the grid; this pass only terminal cells.
+- **Preset** — one of the 20 agent launch commands Lemonade ships (Claude Code,
+  Codex, Gemini CLI, …); only shown when the command is on PATH.
+- **Dangerous mode** — passing a preset's own skip-permissions flag.
+- **Attention** — a y/n prompt detected in a terminal's output; flags the cell
+  and its agent as needs-you (amber).
+- **Top bar** — the custom frameless window bar (tabs, + Agent, Office | Grid,
+  Settings, window buttons) that replaces the OS titlebar.
