@@ -13,7 +13,11 @@ pub fn router(port: u16) -> Router {
     let office = bridge.clone();
     let health = bridge.clone();
     Router::new()
-        .route("/", get(|| async { Html(include_str!("../../web/index.html")) }))
+        .route("/", get(|| async { Html(include_str!("../../web/index.html").replace("</head>", "<link rel=\"stylesheet\" href=\"/app.css\"><script type=\"module\" src=\"/main.mjs\"></script></head>")) }))
+        .route("/app.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/app.css")) }))
+        .route("/main.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/main.mjs")) }))
+        .route("/layout.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/layout.mjs")) }))
+        .route("/tower.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower.mjs")) }))
         .route("/roster.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/roster.css")) }))
         .route("/roster.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/roster.js")) }))
         .route("/api/office", get(move || { let b=office.clone(); async move { Json(b.state().await) } }))

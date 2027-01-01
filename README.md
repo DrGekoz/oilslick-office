@@ -59,8 +59,26 @@ curl http://127.0.0.1:8799/api/office/health
 `OFFICE_PORT` defaults to 8791; use another port while v1 is running. A port
 conflict stops startup instead of replacing the existing server. Build an exe
 with `cargo build --release` (output: `src-tauri/target/release/oilslick-office.exe`).
-This produces an executable, not an installer. The bridge, roster, terminal,
-tray and renderer are not implemented yet.
+This produces an executable, not an installer. The terminal and 3D renderer are
+still in development.
+
+## Windows tray and autostart
+
+Closing the window hides it; use the tray icon to show it again or quit. The
+tray's Pause tour emits a `pause-tour` window event for the future tour feature.
+To register or remove the current executable for the current user's Windows logon,
+run these commands from `src-tauri` in Git Bash:
+
+```bash
+./target/release/oilslick-office.exe --install-autostart
+./target/release/oilslick-office.exe --remove-autostart
+```
+
+The task is named `OilSlick_Office_v2`; move the executable only if you update
+the task by running the install command again. Autostart uses the default port
+8791 unless `OFFICE_PORT` is set in the logon environment. Do not enable it on
+8791 while v1 is running: the guard will refuse the conflicting port and leave
+v1 alone. Removing manually: `schtasks.exe /Delete /F /TN OilSlick_Office_v2`.
 
 ## Repository layout (v2)
 
