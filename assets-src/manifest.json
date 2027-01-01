@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "partial-blockout",
+  "boundsConvention": "Blender Z-up meters, min then max; exported GLB is glTF Y-up",
+  "assets": [
+    {
+      "id": "floor-slab",
+      "glb": "web/assets/models/floor-slab.glb",
+      "reference": "assets-src/references/floor-slab.png",
+      "script": "assets-src/floor-slab.py",
+      "geometrySource": "assets-src/floor-slab.forma",
+      "triangles": 12,
+      "bounds": [[-6, -3.5, -0.32], [6, 3.5, 0]]
+    },
+    {
+      "id": "desk",
+      "glb": "web/assets/models/desk.glb",
+      "reference": "assets-src/references/desk.png",
+      "script": "assets-src/desk.py",
+      "geometrySource": "assets-src/desk.forma",
+      "triangles": 80,
+      "bounds": [[-0.68, -0.36, 0], [0.68, 0.36, 0.76]]
+    }
+  ]
+}

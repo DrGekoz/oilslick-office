@@ -1,0 +1,2 @@
+# 12 x 7 m platform; top is at z=0, matching the tower floor datum.
+slab = box(12,7,0.32, at=(0,0,-0.16)) | mat("obsidian", color=(0.018,0.025,0.035), metallic=0.55, roughness=0.22)

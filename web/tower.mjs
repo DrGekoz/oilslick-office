@@ -3,9 +3,17 @@ const shader = `
 struct Camera { vp: mat4x4f };
 @group(0) @binding(0) var<uniform> camera: Camera;
 struct In { @location(0) p: vec3f, @location(1) pos: vec4f, @location(2) size: vec4f, @location(3) colour: vec4f };
-struct Out { @builtin(position) p: vec4f, @location(0) colour: vec4f };
-@vertex fn vs(i: In) -> Out { var o: Out; o.p = camera.vp * vec4f(i.p * i.size.xyz + i.pos.xyz, 1); o.colour = i.colour; return o; }
-@fragment fn fs(i: Out) -> @location(0) vec4f { return i.colour; }
+struct Out { @builtin(position) p: vec4f, @location(0) colour: vec4f, @location(1) world: vec3f };
+@vertex fn vs(i: In) -> Out { var o: Out; o.world = i.p * i.size.xyz + i.pos.xyz; o.p = camera.vp * vec4f(o.world, 1); o.colour = i.colour; return o; }
+fn aces(x: vec3f) -> vec3f { return clamp((x*(2.51*x+vec3f(0.03)))/(x*(2.43*x+vec3f(0.59))+vec3f(0.14)), vec3f(0.0), vec3f(1.0)); }
+@fragment fn fs(i: Out, @builtin(front_facing) front: bool) -> @location(0) vec4f {
+ var n = normalize(cross(dpdx(i.world), dpdy(i.world))); if (!front) { n = -n; }
+ let diffuse = abs(dot(n, normalize(vec3f(-0.35, 0.8, 0.48))));
+ let edge = pow(1.0 - abs(n.z), 3.0);
+ let light = 0.37 + 0.75*diffuse;
+ let color = i.colour.rgb * light + edge*vec3f(0.018,0.027,0.04);
+ return vec4f(aces(color), 1.0);
+}
 `;
 const cube = new Float32Array([
  -1,-1,1, 1,-1,1, 1,1,1, -1,-1,1, 1,1,1, -1,1,1,
@@ -29,22 +37,34 @@ function cameraMatrix(aspect,yaw,pitch,distance,center){
 function boxes(layout){
  const data=[];
  const add=(pos,size,color)=>data.push(...pos,0,...size,0,...color,1);
- const colors={cron:[.25,.27,.31],middle:[.37,.40,.44],penthouse:[.52,.51,.48]};
+ const colors={cron:[.035,.045,.065],middle:[.065,.085,.13],penthouse:[.16,.105,.075]};
+ // Static distant silhouettes and lit windows; purely decorative, never roster data.
+ for(let b=0;b<26;b++){
+   const x=(b-12.5)*2.5, h=3+(Math.sin(b*71.17)*.5+.5)*12;
+   add([x,h/2-2,-18],[1.05,h/2,.5],[.018,.025,.05]);
+   for(let row=0;row<Math.floor(h/1.15);row++) for(let col=0;col<3;col++) {
+     if(Math.sin(b*143.7+row*24.1+col*65.3)>.15) add([x+(col-1)*.48,row*1.15-1.7,-17.48],[.11,.19,.025],(b+row)%3===0?[.35,.24,.13]:[.12,.24,.33]);
+   }
+ }
  layout.floors.forEach((floor,i)=>{
    const y=i*3.5,c=colors[floor.tier];
    add([0,y,0],[6,.16,3.5],c);
+   add([0,y+.17,3.48],[6,.035,.035],floor.tier==='penthouse'?[.55,.28,.08]:[.05,.30,.42]);
    add([0,y+1.5,-3.4],[6,1.4,.1],c.map(v=>v*.7));
    add([-5.9,y+1.5,0],[.1,1.4,3.5],c.map(v=>v*.8));
    add([5.9,y+1.5,0],[.1,1.4,3.5],c.map(v=>v*.8));
+   add([0,y+2.75,-3.25],[4.8,.035,.04],floor.tier==='penthouse'?[.6,.32,.12]:[.10,.35,.48]);
    for(let s=0;s<12;s++){
      const x=(s%6-2.5)*1.8,z=s<6?-1.6:1.4;
-     add([x,y+.50,z],[.68,.22,.48],[.55,.57,.59]);
+     add([x,y+.50,z],[.68,.12,.48],[.10,.12,.16]);
+     add([x,y+.88,z-.25],[.32,.25,.035],[.025,.035,.05]);
+     add([x,y+.89,z-.205],[.27,.19,.012],floor.tier==='penthouse'?[.65,.32,.12]:[.10,.42,.55]);
      if(floor.seats[s]) add([x,y+1.15,z+.14],[.25,.43,.25],[.78,.79,.80]);
    }
  });
  return new Float32Array(data);
 }
-export async function createTower(canvas, report){
+export async function createTower(canvas, report, reportFrame = () => {}){
  if(!navigator.gpu) throw new Error('WebGPU is unavailable in this browser. The roster remains available.');
  const adapter=await navigator.gpu.requestAdapter(); if(!adapter)throw new Error('No WebGPU adapter available.');
  const device=await adapter.requestDevice(); const context=canvas.getContext('webgpu'); if(!context)throw new Error('WebGPU canvas unavailable.');
@@ -63,7 +83,9 @@ export async function createTower(canvas, report){
  const end=()=>drag=null; canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
  function update(layout){const data=boxes(layout);const next=device.createBuffer({size:Math.max(4,data.byteLength),usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});if(data.length)device.queue.writeBuffer(next,0,data);if(instances)instances.destroy();instances=next;count=data.length/12;floorCount=layout.floors.length;}
- function frame(){
+ let frames=0, fpsStart=performance.now();
+ function frame(now){
+  frames++; if(now-fpsStart>=1000){const ms=(now-fpsStart)/frames;reportFrame(1000/ms,ms);frames=0;fpsStart=now;}
   const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,max=device.limits.maxTextureDimension2D;
   const w=Math.min(max,Math.max(1,Math.floor(rect.width*dpr))),h=Math.min(max,Math.max(1,Math.floor(rect.height*dpr)));
   if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;if(depth)depth.destroy();depth=device.createTexture({size:[w,h],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT});}
