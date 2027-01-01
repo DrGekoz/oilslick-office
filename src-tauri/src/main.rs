@@ -3,6 +3,8 @@
 mod autostart;
 mod boundary;
 mod bridge;
+mod feeds;
+mod providers;
 mod server;
 mod tray;
 use tauri::Manager;

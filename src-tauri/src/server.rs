@@ -16,6 +16,7 @@ mod terminal;
 pub fn router(port: u16) -> Router {
     let bridge = crate::bridge::Bridge::configured();
     let office = bridge.clone();
+    let feeds = std::sync::Arc::new(crate::feeds::Feeds::default());
     let health = bridge.clone();
     let kill_one = bridge.clone();
     let kill_all = bridge.clone();
@@ -40,7 +41,7 @@ pub fn router(port: u16) -> Router {
         .route("/vendor/xterm/addon-fit.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/addon-fit.js")) }))
         .route("/vendor/xterm/addon-unicode11.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/addon-unicode11.js")) }))
         .route("/api/office/terminal/{action}", post(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap, body: axum::body::Bytes| { let m=terminals.clone(); async move {terminal::handle(m,action,headers,body).await} }))
-        .route("/api/office", get(move || { let b=office.clone(); async move { Json(b.state().await) } }))
+        .route("/api/office", get(move || { let b=office.clone(); let f=feeds.clone(); async move { Json(crate::feeds::office_state(b, f).await) } }))
         .route("/api/office/health", get(move || { let b=health.clone(); async move { Json(b.health().await) } }))
         .route("/api/agent/kill", post(move |body: axum::body::Bytes| {let b=kill_one.clone(); async move {kill_request(b, body, false).await}}))
         .route("/api/agent/kill_all", post(move |body: axum::body::Bytes| {let b=kill_all.clone(); async move {kill_request(b, body, true).await}}))
