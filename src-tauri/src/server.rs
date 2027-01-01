@@ -3,15 +3,23 @@ use axum::{
     http::{header, Method, StatusCode},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
     Json, Router,
 };
 use serde_json::json;
+
+#[path = "kill.rs"]
+mod kill;
+#[path = "terminal.rs"]
+mod terminal;
 
 pub fn router(port: u16) -> Router {
     let bridge = crate::bridge::Bridge::configured();
     let office = bridge.clone();
     let health = bridge.clone();
+    let kill_one = bridge.clone();
+    let kill_all = bridge.clone();
+    let terminals = terminal::Manager::default();
     Router::new()
         .route("/", get(|| async { Html(include_str!("../../web/index.html").replace("</head>", "<link rel=\"stylesheet\" href=\"/app.css\"><script type=\"module\" src=\"/main.mjs\"></script></head>")) }))
         .route("/app.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/app.css")) }))
@@ -20,10 +28,52 @@ pub fn router(port: u16) -> Router {
         .route("/tower.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower.mjs")) }))
         .route("/roster.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/roster.css")) }))
         .route("/roster.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/roster.js")) }))
+        .route("/terminal.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal.js")) }))
+        .route("/terminal-controls.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal-controls.js")) }))
+        .route("/terminal.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/terminal.css")) }))
+        .route("/vendor/xterm/xterm.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/vendor/xterm/xterm.css")) }))
+        .route("/vendor/xterm/xterm.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/xterm.js")) }))
+        .route("/vendor/xterm/addon-fit.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/addon-fit.js")) }))
+        .route("/vendor/xterm/addon-unicode11.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/vendor/xterm/addon-unicode11.js")) }))
+        .route("/api/office/terminal/{action}", post(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap, body: axum::body::Bytes| { let m=terminals.clone(); async move {terminal::handle(m,action,headers,body).await} }))
         .route("/api/office", get(move || { let b=office.clone(); async move { Json(b.state().await) } }))
         .route("/api/office/health", get(move || { let b=health.clone(); async move { Json(b.health().await) } }))
+        .route("/api/agent/kill", post(move |body: axum::body::Bytes| {let b=kill_one.clone(); async move {kill_request(b, body, false).await}}))
+        .route("/api/agent/kill_all", post(move |body: axum::body::Bytes| {let b=kill_all.clone(); async move {kill_request(b, body, true).await}}))
         .fallback(fallback)
         .layer(middleware::from_fn_with_state(port, enforce_boundary))
+}
+
+async fn kill_request(bridge: crate::bridge::Bridge, body: axum::body::Bytes, all: bool) -> Response {
+    let data: serde_json::Value = match serde_json::from_slice(if body.is_empty() { b"{}" } else { &body }) {
+        Ok(v) => v,
+        Err(_) => return (StatusCode::BAD_REQUEST, Json(json!({"ok":false,"error":"Invalid JSON request"}))).into_response(),
+    };
+    if !data.is_object() { return (StatusCode::BAD_REQUEST, Json(json!({"ok":false,"error":"JSON request must be an object"}))).into_response(); }
+    let keep: Vec<String> = data["keep"].as_array().into_iter().flatten().filter_map(|v|v.as_str().map(str::to_owned)).collect();
+    let id=data["id"].as_str().unwrap_or("").trim();
+    // Validation and explicit keep decisions do not require a roster or contact the gateway.
+    if !all && (id.is_empty() || keep.iter().any(|k|k==id)) { return Json(kill::one(id,&keep,None).await).into_response(); }
+    let state=bridge.state().await;
+    if state["ok"] != true {
+        let error=state["error"].as_str().unwrap_or("the office roster could not be read — nothing stopped");
+        return Json(if all {json!({"ok":false,"killed":[],"failed":[],"protected":[],"blocked":true,"error":error})} else {json!({"ok":false,"reason":"unknown-mapping","stopped":false,"id":id,"error":error})}).into_response();
+    }
+    let agents=state["agents"].as_array().cloned().unwrap_or_default();
+    if !all {
+        let agent=agents.iter().find(|a|a["id"].as_str()==Some(id));
+        return Json(kill::one(id,&keep,agent).await).into_response();
+    }
+    let (mut killed,mut failed,mut protected)=(Vec::new(),Vec::new(),Vec::new());
+    for a in &agents {
+        let id=a["id"].as_str().unwrap_or(""); if id.is_empty(){continue}
+        if a["master"]==true || keep.iter().any(|k|k==id) {protected.push(json!({"id":id,"label":a["label"]})); continue}
+        let result=kill::one(id,&keep,Some(a)).await;
+        if result["ok"]==true {killed.push(json!({"id":id,"label":a["label"],"via":result["via"]}));}
+        else if result["reason"]=="master" {protected.push(json!({"id":id,"label":a["label"]}));}
+        else {failed.push(json!({"id":id,"label":a["label"],"reason":result["reason"],"error":result["error"]}));}
+    }
+    Json(json!({"ok":true,"stopped_count":killed.len(),"failed_count":failed.len(),"killed":killed,"failed":failed,"protected":protected})).into_response()
 }
 
 async fn fallback(request: Request) -> Response {
@@ -49,6 +99,25 @@ mod tests {
     use super::*;
     use axum::{body::{to_bytes, Body}, http::Request};
     use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn mutation_validation_never_stops_an_agent() {
+        let app=router(8799);
+        let call=|path: &'static str, body: &'static str, terminal_header: bool| {
+            let mut r=Request::builder().method("POST").uri(path).header("host","127.0.0.1:8799").header("origin","http://127.0.0.1:8799").header("content-type","application/json");
+            if terminal_header {r=r.header("x-oilslick-terminal","1");}
+            app.clone().oneshot(r.body(Body::from(body)).unwrap())
+        };
+        let r=call("/api/agent/kill",r#"{"id":"","keep":[]}"#,false).await.unwrap();
+        assert_eq!(r.status(),StatusCode::OK);
+        let v:serde_json::Value=serde_json::from_slice(&to_bytes(r.into_body(),4096).await.unwrap()).unwrap();
+        assert_eq!(v["reason"],"unknown-mapping");assert_eq!(v["stopped"],false);
+        let r=call("/api/agent/kill",r#"{"id":"protected-id","keep":["protected-id"]}"#,false).await.unwrap();
+        let v:serde_json::Value=serde_json::from_slice(&to_bytes(r.into_body(),4096).await.unwrap()).unwrap();assert_eq!(v["reason"],"master");
+        assert_eq!(call("/api/office/terminal/status",r#"{"token":"unknown"}"#,false).await.unwrap().status(),StatusCode::FORBIDDEN);
+        assert_eq!(call("/api/office/terminal/status",r#"{"token":"unknown"}"#,true).await.unwrap().status(),StatusCode::NOT_FOUND);
+        assert_eq!(call("/api/office/terminal/close",r#"{"token":"unknown"}"#,true).await.unwrap().status(),StatusCode::OK);
+    }
 
     #[tokio::test]
     async fn routes_and_boundary_are_enforced() {

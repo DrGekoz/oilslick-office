@@ -18,6 +18,6 @@ function render() {
 async function poll() {
  try { const response = await fetch('/api/office', {cache:'no-store',signal:AbortSignal.timeout(9000)}); if (!response.ok) throw new Error(`HTTP ${response.status}`); const data = await response.json(); if (!data.ok) throw new Error(data.error || 'Pixel office unreachable'); agents = Array.isArray(data.agents) ? data.agents : []; connection.className = 'live online'; connection.textContent = '● Connected'; count.textContent = `${agents.length} live`; message.textContent = agents.length ? '' : 'No live agents.'; }
  catch(error) { agents = []; connection.className = 'live offline'; connection.textContent = '● Offline'; count.textContent = '—'; message.textContent = `Pixel office unavailable: ${error.message}`; }
- render(); setTimeout(poll, 5000);
+ render(); window.dispatchEvent(new CustomEvent('office-roster-change', {detail:{agents}})); setTimeout(poll, 5000);
 }
 poll();
