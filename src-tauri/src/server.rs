@@ -31,6 +31,7 @@ pub fn router(port: u16) -> Router {
         .route("/tower-shaders.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower-shaders.mjs")) }))
         .route("/assets-loader.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/assets-loader.mjs")) }))
         .route("/assets/models/{name}", get(tower_model))
+        .route("/topbar.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/topbar.js")) }))
         .route("/roster.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/roster.css")) }))
         .route("/roster.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/roster.js")) }))
         .route("/terminal.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal.js")) }))

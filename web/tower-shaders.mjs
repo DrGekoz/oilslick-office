@@ -1,8 +1,8 @@
-// Shared 336-byte frame block: 4 mat4s (0..255), then 5 vec4s (256..335).
+// Shared 352-byte frame block: 4 mat4s (0..255), then 6 vec4s (256..351).
 const frame = /* wgsl */ `
 struct Frame {
   vp: mat4x4f, inverseVP: mat4x4f, previousVP: mat4x4f, lightVP: mat4x4f,
-  eyeTime: vec4f, sunLevels: vec4f, lens: vec4f, raster: vec4f, effects: vec4f,
+  eyeTime: vec4f, sunLevels: vec4f, lens: vec4f, raster: vec4f, effects: vec4f, presentation: vec4f,
 };
 @group(0) @binding(0) var<uniform> f: Frame;
 fn sat(x: f32) -> f32 { return clamp(x,0.,1.); }
@@ -492,9 +492,16 @@ fn aces(x:vec3f)->vec3f {
   return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),vec3f(0),vec3f(1));
 }
 fn srgb(x: vec3f) -> vec3f {return select(12.92*x,1.055*pow(x,vec3f(1./2.4))-.055,x>vec3f(.0031308));}
+fn resolveColor(uv:vec2f)->vec3f {
+  if(f.presentation.z==0.) {return tex(source,uv).rgb;}
+  // Four taps in the display-pixel footprint, in linear HDR before tone mapping.
+  let q=f.presentation.xy*.25;
+  return (tex(source,uv+q).rgb+tex(source,uv-q).rgb+
+    tex(source,uv+vec2f(q.x,-q.y)).rgb+tex(source,uv+vec2f(-q.x,q.y)).rgb)*.25;
+}
 @fragment fn filmFS(i: Screen) -> @location(0) vec4f {
-  let uv=i.uv;let t=1./vec2f(textureDimensions(source));
-  let centre=tex(source,uv).rgb;var color=centre;
+  let uv=i.uv;let t=f.presentation.xy;
+  var color=resolveColor(uv);
   if(f.lens.z>0.) {
     let z=depthAt(uv);let d=eyeDepth(z);
     let previous=f.previousVP*vec4f(world(uv,z),1);
@@ -506,20 +513,11 @@ fn srgb(x: vec3f) -> vec3f {return select(12.92*x,1.055*pow(x,vec3f(1./2.4))-.05
           let a=(f32(j)-3.5)/3.5;let q=uv+vel*a;
           let difference=abs(eyeDepth(depthAt(q))-d);
           let w=(1.-abs(a)*.57)/(1.+difference*difference*.8);
-          total+=w;color+=tex(source,q).rgb*w;
+          total+=w;color+=resolveColor(q)*w;
         }
         color/=total;
       }
     }
-  }
-  // Small FXAA edge resolve: test the local display-space luminance, not HDR RGB.
-  let n=tex(source,uv-vec2f(0,t.y)).rgb; let s=tex(source,uv+vec2f(0,t.y)).rgb;
-  let a=tex(source,uv-vec2f(t.x,0)).rgb; let b=tex(source,uv+vec2f(t.x,0)).rgb;
-  let lr=vec4f(luminance(a),luminance(b),luminance(n),luminance(s));
-  let high=max(max(lr.x,lr.y),max(lr.z,lr.w));let low=min(min(lr.x,lr.y),min(lr.z,lr.w));
-  if(high-low>max(.055,high*.26)) {
-    let dir=select(vec2f(0,t.y),vec2f(t.x,0),abs(lr.x-lr.y)>abs(lr.z-lr.w));
-    color=mix(color,(tex(source,uv-dir*.54).rgb+tex(source,uv+dir*.54).rgb)*.5,.31);
   }
   let offset=(uv-.5)*vec2f(.88,1);let vignette=1.-.28*smoothstep(.14,.61,dot(offset,offset));
   let dither=(rnd(i.p.xy)-.5)/255.;

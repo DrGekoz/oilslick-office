@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {layoutAgents,DESKS_PER_FLOOR} from './layout.mjs';
+import {layoutAgents} from './layout.mjs';
 import {buildTower,chamferMesh,deskAnchor,MODEL_INSTANCE_FLOATS,LEVEL,M} from './tower-scene.mjs';
-import {QUALITY} from './tower.mjs';
+import {QUALITY,chooseAA,rasterSize,pickAvatar} from './tower.mjs';
 
 const rows = buffer => Array.from({length:buffer.length/16},(_,i)=>buffer.subarray(i*16,i*16+16));
 
@@ -30,25 +30,56 @@ test('100 occupied desks have exact floor probes and autofocus points',()=>{
     assert.ok(probe.some(x=>x>.05));
     const forFloor=id=>rows(scene.models.get(id)??[]).filter(r=>r[3]===index);
     assert.equal(forFloor('floor-slab').filter(r=>r[7]===M.floor).length,1);
-    assert.equal(forFloor('monitor').filter(r=>r[7]===M.screen).length,DESKS_PER_FLOOR);
-    assert.equal(forFloor('desk').length+forFloor('exec-desk').length,DESKS_PER_FLOOR);
+    const occupied=floor.seats.filter(Boolean).length;
+    assert.equal(forFloor('monitor').filter(r=>r[7]===M.screen).length,occupied);
+    assert.equal(forFloor('desk').length+forFloor('exec-desk').length,occupied);
     for(const [seat,agent] of floor.seats.entries()) if(agent) {
       const {x,z,sign}=deskAnchor(seat,floor.tier);
       assert.deepEqual(scene.desks.get(agent.id),[x,index*LEVEL+1.19,z+.16*sign]);
     }
   }
-  assert.equal(scene.models.get('monitor').length/MODEL_INSTANCE_FLOATS,9*DESKS_PER_FLOOR);
+  assert.equal(scene.models.get('monitor').length/MODEL_INSTANCE_FLOATS,100);
   assert.equal(scene.desks.get('not-in-roster'),undefined);
 });
 
-test('empty roster retains only the penthouse and no fake focus point',()=>{
+test('empty roster retains an unfurnished penthouse and no fake focus point',()=>{
   const input=layoutAgents([]);const scene=buildTower(input);
   assert.deepEqual(input.floors.map(x=>x.tier),['penthouse']);
   assert.equal(scene.desks.size,0);assert.equal(scene.coefficients.length,18*8);
   assert.ok(rows(scene.shell).every(r=>r[7]!==M.skin));
+  assert.ok(scene.models.has('floor-slab'));
+  for(const id of ['desk','exec-desk','chair','monitor','keyboard','desk-lamp','papers','mug','sofa','planter','office-plant']) {
+    assert.equal(scene.models.has(id),false,`${id} must not be placed on an empty floor`);
+  }
 });
 
-test('each higher preset increases every quality budget and high is native',()=>{
+test('each higher preset increases every quality budget and high starts at native scale',()=>{
   assert.equal(QUALITY.high[0],1);
   for(let i=0;i<QUALITY.high.length;i++)assert.ok(QUALITY.high[i]>QUALITY.medium[i]&&QUALITY.medium[i]>QUALITY.low[i]);
+});
+
+test('AA uses real supersampled targets and honours the adapter cap',()=>{
+  assert.equal(chooseAA('high',undefined),4);
+  assert.equal(chooseAA('medium',undefined),2);
+  assert.equal(chooseAA('high',0),0);
+  assert.equal(chooseAA('high',3),4);
+  const sizes=[0,2,4].map(mode=>rasterSize(2560,1402,'high',mode));
+  assert.deepEqual(sizes.map(({W,H})=>[W,H]),[[2560,1402],[3620,1982],[5120,2804]]);
+  assert.equal(rasterSize(2560,1402,'high',4,4096).W,4096);
+});
+
+test('ray picking respects chamfered avatar silhouettes, nearest hit and occluders',()=>{
+  const part=z=>({point:[0,0,z],half:[1,1,1],bevel:.5});
+  const avatars=new Map([['rear',{parts:[part(0)]}],['front',{parts:[part(3)]}]]);
+  assert.equal(pickAvatar([0,0,10],[0,0,-1],avatars),'front');
+  assert.equal(pickAvatar([.97,.97,10],[0,0,-1],avatars),null);
+  assert.equal(pickAvatar([0,0,10],[0,0,-1],avatars,[{point:[0,0,6],half:[1,1,.1]}]),null);
+});
+
+test('an empty penthouse above occupied floors has a world label, slab and no stations',()=>{
+  const scene=buildTower(layoutAgents([{id:'cron_1'},{id:'worker',kind:'subagent'}]));
+  assert.deepEqual(scene.labels.map(({name,occupied})=>[name,occupied]),[['CRON - FLOOR 1',1],['SUBAGENTS - FLOOR 2',1],['PENTHOUSE',0]]);
+  assert.equal(scene.avatars.size,2);
+  for(const id of ['desk','exec-desk','chair','monitor','sofa','planter'])assert.ok(rows(scene.models.get(id)??[]).every(r=>r[3]!==2));
+  assert.ok(rows(scene.models.get('floor-slab')).some(r=>r[3]===2));
 });

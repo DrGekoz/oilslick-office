@@ -1,5 +1,5 @@
 // Cutaway staging, procedural background accents and baked tier irradiance.
-import {DESKS_PER_FLOOR} from './layout.mjs';
+import {DESKS_PER_FLOOR, floorDirectory} from './layout.mjs';
 export const LEVEL = 3.55;
 export const SUN = [-.57, .47, .673]; // points toward the exterior key
 export const M = { stone: 0, floor: 1, film: 2, metal: 3, cloth: 4, wood: 5,
@@ -139,7 +139,8 @@ export function deskAnchor(seat,tier) {
 }
 
 export function buildTower(layout) {
-  const shell=[], models=new Map(), probes=[], desks=new Map();
+  const shell=[], models=new Map(), probes=[], desks=new Map(), avatars=new Map(), occluders=[];
+  const labels=floorDirectory(layout).map(f=>({...f,anchor:[6.19,f.index*LEVEL+.21,3.79]}));
   box(shell,[0,-2.94,-.65],[5.83,2.72,2.94],[.013,.018,.029],M.glass,0,-1,1,.13);
   for(let i=0;i<11;i++) {
     const x=(i-5)*1.07;
@@ -149,8 +150,11 @@ export function buildTower(layout) {
   box(shell,[0,-.41,0],[6.53,.17,3.82],black,M.film,0,-1,1,.075);
   for(const x of [-6.10,6.10]) box(shell,[x,-2.92,3.56],[.10,2.77,.10],black,M.metal,0,-1,0,.045);
   layout.floors.forEach(({tier,seats},i)=>{
-    const y=i*LEVEL, top=i===layout.floors.length-1, p=palette[tier], mood=finish[tier];
+    const y=i*LEVEL, top=i===layout.floors.length-1, p=palette[tier], mood=finish[tier], occupied=seats.some(Boolean);
     const lights=[], blockers=[];
+    const blockPick=(point,half)=>occluders.push({point,half});
+    blockPick([0,y+.04,0],[6.10,.15,3.70]);
+    if(top)blockPick([0,y+3.59,-1.91],[6.10,.12,1.78]);
     const add=(x,dy,z,s,c,m,e=0,v=0,b=.045,seed=0)=>box(shell,[x,y+dy,z],s,c,m,e,i,v,b,seed);
     const place=(id,x,dy,z,scale=[1,1,1],yaw=0,params={})=>instance(models,id,[x,y+dy,z],scale,yaw,i,{
       tint:mood.tint,emission:mood.light,...params,
@@ -183,7 +187,7 @@ export function buildTower(layout) {
         light(x,2.97,z,p.lamp,tier==='penthouse'?.85:.65);
       }
     }
-    if(tier==='cron') {
+    if(occupied && tier==='cron') {
       // Visible side banks frame the cutaway, while the rear bank leaves an elevator aisle.
       for(const [x,z,yaw] of [[-3.3,-2.56,.1],[-2.24,-2.56,.1],[2.24,-2.56,-.1],[3.3,-2.56,-.1],
         [-5.55,0,.29],[-5.55,1.07,.29],[5.55,0,-.29],[5.55,1.07,-.29]]) {
@@ -195,7 +199,7 @@ export function buildTower(layout) {
       place('planter',x,WALK,z,[size,size,size],yaw);
       place('office-plant',x,WALK+.345*size,z,[size,size,size],yaw,{tint:[1.03,1.1,.92]});
     };
-    if(tier==='middle') for(const x of [-5.52,5.52]) plant(x,.15,.95,x>0?1.2:0);
+    if(occupied && tier==='middle') for(const x of [-5.52,5.52]) plant(x,.15,.95,x>0?1.2:0);
     if(top) {
       // Partial roof is the same slab, not a second greybox floor. The near
       // half stays open so the lounge and upper desk row read from above.
@@ -208,8 +212,8 @@ export function buildTower(layout) {
       add(3.65,4.95,-2.30,[.042,.52,.042],trim,M.metal,0,0,.018);
       add(3.65,5.49,-2.30,[.089,.085,.089],[1,.09,.045],M.lamp,1.25,0,.026);
     }
-    if(tier==='penthouse') {
-      // Give the lounge a clear silhouette at the cut edge; keep all 12 stations behind it.
+    if(occupied && tier==='penthouse') {
+      // Give the occupied lounge a clear silhouette at the cut edge.
       place('sofa',.89,WALK,3.14,[1.02,1.06,.71],.13,{kind:M.cloth,tint:[2.24,1.18,.91]});
       place('sofa',-4.18,WALK,-.01,[1.04,1.08,.99],1.12,{kind:M.cloth,tint:[2.24,1.18,.91]});
       light(1.05,1.60,3.38,p.lamp,.39);
@@ -218,15 +222,22 @@ export function buildTower(layout) {
       light(0,2.93,-.63,p.lamp,1.22);
     }
     for(let s=0;s<DESKS_PER_FLOOR;s++) {
-      const agent=seats[s], {x,z,sign}=deskAnchor(s,tier), yaw=sign===1?0:Math.PI;
+      const agent=seats[s];if(!agent)continue;
+      const {x,z,sign}=deskAnchor(s,tier), yaw=sign===1?0:Math.PI;
       const at=(id,dx,dy,dz,scale,turn=0,style)=>place(id,x+dx*sign,dy,z+dz*sign,scale,yaw+turn,{seed:s,...style});
-      const d=(dy,off,sz,c,m,b=.06)=>add(x,dy,z+off*sign,sz,c,m,0,s,b,s);
+      const parts=[];
+      const avatar=(dx,dy,off,half,c,m,bevel=.06)=>{
+        const point=[x+dx,y+dy,z+off*sign];
+        add(point[0],dy,point[2],half,c,m,0,s,bevel,s);
+        parts.push({point,half,bevel});
+      };
       const exec=tier==='penthouse' && (s===2||s===3);
       const top=WALK+(exec?.80:.76);
       at(exec?'exec-desk':'desk',0,WALK,0,exec?[.765,1,.88]:[1.025,1,1.21]);
       at('chair',0,WALK,.70,[.94,.84,.92],0,{kind:M.cloth});
-      const active=agent && ['working','thinking','active','running'].includes(agent.status);
-      const display=active?2.45:agent?1.77:1.36;
+      blockPick([x,y+top-.025,z],[.66,.038,.385]);
+      blockPick([x,y+top+.27,z-.265*sign],[.28,.17,.043]);
+      const display=['working','thinking','active','running'].includes(agent.status)?2.45:1.77;
       at('monitor',0,top,-.265,[1.05,1.04,.91],0,{kind:M.screen,emission:display*(tier==='cron'?.72:1)});
       at('keyboard',0,top,.16,[1,1,1]);
       if(tier!=='cron') {
@@ -236,19 +247,17 @@ export function buildTower(layout) {
         light(x-.49*sign,top+.36,z-.07*sign,p.lamp,.09);
       }
       light(x,top+.32,z-.17*sign,p.screen,.053);
-      if(agent) {
-        const seed=idHash(agent.id), suit=shades[seed%shades.length];
-        // Ticket 07 replaces avatar geometry only; retain live identity, seat and focus here.
-        d(.799,.59,[.16,.19,.11],suit,M.cloth);
-        d(1.052,.59,[.191,.177,.104],suit,M.cloth,.074);
-        d(1.324,.57,[.107,.138,.102],[.42,.25,.145],M.skin,.075);
-        d(1.418,.59,[.110,.065,.100],mul(black,.85),M.cloth,.049);
-        for(const side of [-1,1]) {
-          add(x+.185*side,top+.09,z+.40*sign,[.064,.094,.121],suit,M.cloth,0,0,.06);
-          add(x+.16*side,top+.039,z+.26*sign,[.04,.037,.072],[.42,.25,.145],M.skin,0,0,.035);
-        }
-        desks.set(agent.id,[x,y+1.19,z+.16*sign]);
+      const seed=idHash(agent.id), suit=shades[seed%shades.length];
+      avatar(0,.799,.59,[.16,.19,.11],suit,M.cloth);
+      avatar(0,1.052,.59,[.191,.177,.104],suit,M.cloth,.074);
+      avatar(0,1.324,.57,[.107,.138,.102],[.42,.25,.145],M.skin,.075);
+      avatar(0,1.418,.59,[.110,.065,.100],mul(black,.85),M.cloth,.049);
+      for(const side of [-1,1]) {
+        avatar(.185*side,top+.09,.40,[.064,.094,.121],suit,M.cloth);
+        avatar(.16*side,top+.039,.26,[.04,.037,.072],[.42,.25,.145],M.skin,.035);
       }
+      desks.set(agent.id,[x,y+1.19,z+.16*sign]);
+      avatars.set(agent.id,{parts,anchor:[x,y+1.54,z+.57*sign],focus:[x,y+1.11,z+.45*sign]});
     }
     for(const side of [-1,1]) for (const z of [-2.72,2.9]) light(side*5.1,.75,z,p.signature,.18);
     light(-3,2.4,3.65,[.38,.57,1],.36);
@@ -256,5 +265,5 @@ export function buildTower(layout) {
   });
   const coefficients=new Float32Array(probes.length*18*8);
   probes.forEach((p,i)=>coefficients.set(p,i*p.length));
-  return {shell:new Float32Array(shell),models:modelsToArrays(models),coefficients,desks};
+  return {shell:new Float32Array(shell),models:modelsToArrays(models),coefficients,desks,avatars,occluders,labels};
 }

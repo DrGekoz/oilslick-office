@@ -9,6 +9,14 @@ export const QUALITY = Object.freeze({
   medium: Object.freeze([.82, 1280, 9, 19, 13, 15, 176]),
   high: Object.freeze([1, 2048, 13, 27, 20, 23, 320]),
 });
+export const DEFAULT_AA = Object.freeze({low:0,medium:2,high:4});
+export const chooseAA = (quality,value) => [0,2,4].includes(value)?value:(DEFAULT_AA[quality]??DEFAULT_AA.medium);
+export function rasterSize(w,h,quality,aa,max=8192) {
+  const [scale]=QUALITY[quality];
+  const baseW=Math.max(1,Math.round(w*scale)),baseH=Math.max(1,Math.round(h*scale));
+  const multiplier=Math.min(Math.sqrt(chooseAA(quality,aa)||1),max/baseW,max/baseH,Math.sqrt((4096**2)/(baseW*baseH)));
+  return {baseW,baseH,W:Math.max(1,Math.floor(baseW*multiplier)),H:Math.max(1,Math.floor(baseH*multiplier))};
+}
 const HDR = 'rgba16float', DEPTH = 'depth24plus';
 const VERTEX = [
   {arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,offset:i*12,format:'float32x3'}))},
@@ -28,6 +36,41 @@ const dot = (a,b) => a.reduce((s,x,i)=>s+x*b[i],0);
 const sub = (a,b) => a.map((x,i)=>x-b[i]);
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
 const mix = (x,y,w) => x+(y-x)*w;
+const PICK_NORMALS=[];
+for(const x of [-1,0,1])for(const y of [-1,0,1])for(const z of [-1,0,1])if(x||y||z)PICK_NORMALS.push([x,y,z]);
+// Clip against the same face/edge/corner planes as chamferMesh + shellPosition.
+function rayChamfer(origin,dir,{point,half,bevel=0},limit) {
+  const offset=sub(origin,point), inset=Math.min(bevel,Math.min(...half)*.75);
+  let near=0,far=limit;
+  for(let k=0;k<(inset?PICK_NORMALS.length:6);k++) {
+    const n=inset?PICK_NORMALS[k]:[0,1,2].map(a=>a===k%3?(k<3?-1:1):0);
+    const axes=n.map(Math.abs);
+    const gap=dot(axes,half)-(axes[0]+axes[1]+axes[2]-1)*inset-dot(n,offset), speed=dot(n,dir);
+    if(Math.abs(speed)<1e-8){if(gap<0)return Infinity;continue;}
+    if(speed<0) near=Math.max(near,gap/speed);else far=Math.min(far,gap/speed);
+    if(near>far)return Infinity;
+  }
+  return near;
+}
+export function pickAvatar(origin,dir,avatars,occluders=[]) {
+  let best=Infinity,hit=null;
+  for(const block of occluders)best=Math.min(best,rayChamfer(origin,dir,block,best));
+  for(const [id,avatar] of avatars)for(const part of avatar.parts) {
+    if(rayChamfer(origin,dir,{point:part.point,half:part.half},best)===Infinity)continue;
+    const distance=rayChamfer(origin,dir,part,best);
+    if(distance<best){best=distance;hit=id;}
+  }
+  return hit;
+}
+function homogeneous(m,x,y,z) {
+  const p=[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);
+  return p;
+}
+function project(vp,p) {
+  const [x,y,z,w]=homogeneous(vp,...p);
+  if(w<=0||z<0||z>w||Math.abs(x)>w||Math.abs(y)>w)return null;
+  return [(x/w+1)*50,(1-y/w)*50];
+}
 function mul(a,b) {
   const o=new Float32Array(16);
   for(let c=0;c<4;c++) for(let r=0;r<4;r++) for(let k=0;k<4;k++) o[c*4+r]+=a[k*4+r]*b[c*4+k];
@@ -63,7 +106,7 @@ function sunMatrix(floors) {
   return mul(new Float32Array([1/xx,0,0,0,0,1/yy,0,0,0,0,1/(near-far),0,0,0,near/(near-far),1]),look(eye,centre));
 }
 
-export async function createTower(canvas, report, reportFrame = () => {}) {
+export async function createTower(canvas, report, reportFrame = () => {}, onSelect = () => {}) {
   if(!navigator.gpu) throw new Error('WebGPU is unavailable in this browser. The roster remains available.');
   const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
   if(!adapter) throw new Error('No WebGPU adapter available. The roster remains available.');
@@ -109,7 +152,7 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
       dust:render('Depth-occluded dust',dust,'dustFS',[{format:HDR,blend:{color:additive,alpha:additive}}],{vertex:'dustVS'}),
       extract:render('Bloom extraction',finish,'bloomExtractFS',[target]),
       blurX:render('Bloom horizontal',finish,'bloomX',[target]), blurY:render('Bloom vertical',finish,'bloomY',[target]),
-      bokeh:render('Bokeh/CoC',finish,'bokehFS',[target]), film:render('Velocity blur / ACES / FXAA',finish,'filmFS',[{format}]),
+      bokeh:render('Bokeh/CoC',finish,'bokehFS',[target]), film:render('Velocity blur / SSAA / ACES',finish,'filmFS',[{format}]),
     };
     pipes=Object.fromEntries(await Promise.all(Object.entries(defs).map(async ([key,p])=>[key,await p])));
   } catch(error) {context.unconfigure();device.destroy();throw error;}
@@ -120,13 +163,13 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   const liner=device.createSampler({label:'Linear clamp',minFilter:'linear',magFilter:'linear'});
   const comparison=device.createSampler({label:'Depth comparison PCF', compare:'less-equal', minFilter:'linear',magFilter:'linear'});
   const mesh=chamferMesh(), vertices=upload('Chamfered unit box',mesh,GPUBufferUsage.VERTEX), vertexCount=mesh.length/9;
-  const uniform=buffer('336 byte frame uniform',336,GPUBufferUsage.UNIFORM), uniformData=new Float32Array(84);
+  const uniform=buffer('352 byte frame uniform',352,GPUBufferUsage.UNIFORM), uniformData=new Float32Array(88);
   const buf=buffer=>({buffer}); const u=buf(uniform);
   const bind=(name,entries)=>device.createBindGroup({label:name,layout:pipes[name].getBindGroupLayout(0),entries:entries.map(([binding,resource])=>({binding,resource}))});
   const fixed={sky:bind('sky',[[0,u]]),shadow:bind('shadow',[[0,u]]),meshShadow:bind('meshShadow',[[0,u]])};
   const cAttachment=(view,loadOp='clear')=>({view,clearValue:[0,0,0,0],loadOp,storeOp:'store'});
   const dAttachment=view=>({view,depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'});
-  let raf=0, alive=true;
+  let raf=0, alive=true, active=true;
   const listeners=new AbortController();
   function fail(message) {if(!alive)return;alive=false;cancelAnimationFrame(raf);report(message);}
   device.addEventListener('uncapturederror',e=>{console.error('Tower WebGPU:',e.error);fail(`WebGPU error: ${e.error.message}`);},{signal:listeners.signal});
@@ -142,20 +185,67 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   const city={buffer:upload('Distant city instances',cityPlan.boxes,GPUBufferUsage.VERTEX),count:cityPlan.boxes.length/16,
     models:uploadBatches(cityPlan.models)};
   pack.clear(); // CPU copies are no longer needed after the immutable geometry upload.
-  let content=null, rt=null, shadowDirty=true, lightVP=sunMatrix(1), floorCount=1, deskPoints=new Map(), currentLayout='';
+  let content=null, rt=null, shadowDirty=true, lightVP=sunMatrix(1), floorCount=1, currentLayout='';
+  let avatars=new Map(),occluders=[],floorLabels=[],view=null,hover=null,hoverPoint=null;
+  const overlay=canvas.parentElement.querySelector('.tower-labels');
+  const hoverTag=canvas.parentElement.querySelector('.agent-hover');
   let settings={quality:'medium',motion:false,motionStrength:.45,dof:true,dofStrength:.34};
-  let selected=null, focus=0, yaw=.35,pitch=.225,zoom=1, previous=null, previousTime=0;
+  let selected=null, focus=0, yaw=.35,pitch=.225,zoom=1, previous=null, previousTime=0, cameraCentre=null, cameraDistance=0;
   const pointers=new Map();
+  let gesture=false;
   const on=(event,handler,opts)=>canvas.addEventListener(event,handler,{signal:listeners.signal,...opts});
-  on('pointerdown',e=>{if(e.button!==0&&e.pointerType!=='touch')return;pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);});
-  on('pointermove',e=>{
-    const old=pointers.get(e.pointerId);if(!old)return;
-    const point=[e.clientX,e.clientY];
-    if(pointers.size===1){yaw-=(point[0]-old[0])*.007;pitch=clamp(pitch+(point[1]-old[1])*.006,-.29,1.18);}
-    if(pointers.size===2){const other=[...pointers].find(([id])=>id!==e.pointerId)[1]; const oldDist=Math.hypot(...sub(old,other)),newDist=Math.hypot(...sub(point,other));if(newDist>7)zoom=clamp(zoom*oldDist/newDist,.37,2.9);}
-    pointers.set(e.pointerId,point);
+  function hit(x,y){
+    if(!view||!active)return null;
+    const rect=canvas.getBoundingClientRect();
+    if(x<rect.left||y<rect.top||x>=rect.right||y>=rect.bottom)return null;
+    const p=homogeneous(view.inv,2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height,1);
+    const ray=norm(sub(p.slice(0,3).map(v=>v/p[3]),view.eye));
+    return pickAvatar(view.eye,ray,avatars,occluders);
+  }
+  function positionTag(tag,point){
+    const xy=point&&project(view.vp,point);
+    tag.hidden=!xy;
+    if(xy){tag.style.left=`${xy[0]}%`;tag.style.top=`${xy[1]}%`;}
+  }
+  function updateHover(){
+    hover=!pointers.size&&hoverPoint?hit(...hoverPoint):null;
+    canvas.classList.toggle('is-pickable',hover!==null);
+    if(hoverTag&&view){
+      const a=avatars.get(hover);hoverTag.textContent=a?.label??'';positionTag(hoverTag,a?.anchor);
+    }
+  }
+  on('pointerdown',e=>{
+    if(e.button!==0&&e.pointerType!=='touch')return;
+    if(!pointers.size)gesture=false;else gesture=true;
+    const p=[e.clientX,e.clientY];pointers.set(e.pointerId,{start:p,last:p});
+    canvas.setPointerCapture(e.pointerId);updateHover();
   });
-  for(const type of ['pointerup','pointercancel','lostpointercapture']) on(type,e=>pointers.delete(e.pointerId));
+  on('pointermove',e=>{
+    const old=pointers.get(e.pointerId),point=[e.clientX,e.clientY];
+    if(e.pointerType!=='touch')hoverPoint=point;
+    if(!old){updateHover();return;}
+    if(pointers.size===1){
+      const wasDrag=gesture;
+      if(Math.hypot(...sub(point,old.start))>=5)gesture=true;
+      if(gesture){const delta=sub(point,wasDrag?old.last:old.start);yaw-=delta[0]*.007;pitch=clamp(pitch+delta[1]*.006,-.29,1.18);}
+    }
+    if(pointers.size===2){
+      const other=[...pointers].find(([id])=>id!==e.pointerId)[1].last;
+      const oldDist=Math.hypot(...sub(old.last,other)),newDist=Math.hypot(...sub(point,other));
+      if(newDist>7)zoom=clamp(zoom*oldDist/newDist,.37,2.9);
+    }
+    old.last=point;canvas.classList.toggle('is-orbiting',gesture);
+  });
+  on('pointerup',e=>{
+    const old=pointers.get(e.pointerId);
+    const id=old&&!gesture&&Math.hypot(e.clientX-old.start[0],e.clientY-old.start[1])<5?hit(e.clientX,e.clientY):null;
+    pointers.delete(e.pointerId);canvas.classList.toggle('is-orbiting',pointers.size>0&&gesture);
+    if(id!==null)onSelect(id);updateHover();
+  });
+  for(const type of ['pointercancel','lostpointercapture'])on(type,e=>{
+    pointers.delete(e.pointerId);if(!pointers.size)canvas.classList.remove('is-orbiting');updateHover();
+  });
+  on('pointerleave',()=>{hoverPoint=null;updateHover();});
   on('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.00092),.37,2.9);},{passive:false});
   let visible=true;
   const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;});observer.observe(canvas);
@@ -164,12 +254,13 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   resizeObserver.observe(canvas);
 
   function releaseRT(){if(rt) for(const t of rt.textures) t.destroy();rt=null;}
-  function rebuildTargets(w,h,quality) {
+  function rebuildTargets(w,h,quality,aa) {
     releaseRT();
-    const [scale,shadowSize]=QUALITY[quality];
-    const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
-    const S=Math.max(1,Math.ceil(W/2)),T=Math.max(1,Math.ceil(H/2));
-    const Q=Math.max(1,Math.ceil(W/4)),R=Math.max(1,Math.ceil(H/4));
+    const [,shadowSize]=QUALITY[quality];
+    const {W,H,baseW,baseH}=rasterSize(w,h,quality,aa,device.limits.maxTextureDimension2D);
+    const postW=Math.min(baseW,W),postH=Math.min(baseH,H);
+    const S=Math.ceil(postW/2),T=Math.ceil(postH/2);
+    const Q=Math.ceil(postW/4),R=Math.ceil(postH/4);
     const textures=[];
     const tex=(label,x,y,fmt=HDR)=>{const t=attachment(label,x,y,fmt);textures.push(t);return t.createView();};
     const d=tex('Scene depth',W,H,DEPTH),sh=tex('Sun shadow map',shadowSize,shadowSize,DEPTH);
@@ -184,9 +275,9 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
       extract:bind('extract',[[1,s],[3,hdr]]),blurX:bind('blurX',[[1,s],[3,blo]]),blurY:bind('blurY',[[1,s],[3,blx]]),
       bokeh:bind('bokeh',[[0,u],[1,s],[2,d],[3,hdr],[4,blo]]),film:bind('film',[[0,u],[1,s],[2,d],[3,lens]]),
     };
-    rt={w,h,W,H,quality,textures,d,sh,raw,g,gi,ssr,air,hdr,lens,blo,blx,binds};
+    rt={w,h,W,H,quality,aa,textures,d,sh,raw,g,gi,ssr,air,hdr,lens,blo,blx,binds};
     canvas.width=w;canvas.height=h;shadowDirty=true;previous=null;
-    canvas.dataset.renderSize=`${W}x${H}`;canvas.dataset.quality=quality;
+    canvas.dataset.renderSize=`${W}x${H}`;canvas.dataset.quality=quality;canvas.dataset.antiAliasing=String(aa);
     bindContent();
   }
   function bindContent() {
@@ -197,10 +288,20 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
     rt.binds.dust=bind('dust',[[0,u],[2,rt.d],[3,rt.sh],[4,comparison],[5,buf(content.particles)]]);
   }
   function update(layout) {
-    const fingerprint=JSON.stringify(layout.floors.map(f=>[f.tier,...f.seats.map(a=>a?[a.id,a.status]:null)]));
+    const fingerprint=JSON.stringify(layout.floors.map(f=>[f.tier,...f.seats.map(a=>a?[a.id,a.status,a.label]:null)]));
     if(currentLayout===fingerprint)return;
     const scene=buildTower(layout);
-    floorCount=Math.max(1,layout.floors.length);deskPoints=scene.desks;lightVP=sunMatrix(floorCount);
+    floorCount=Math.max(1,layout.floors.length);avatars=scene.avatars;occluders=scene.occluders;lightVP=sunMatrix(floorCount);
+    for(const floor of layout.floors)for(const a of floor.seats)if(a)avatars.get(a.id).label=a.label||a.id;
+    const oldLabels=new Map(floorLabels.map(l=>[l.id,l.tag]));
+    floorLabels=overlay?scene.labels.map(label=>{
+      const tag=oldLabels.get(label.id)||document.createElement('span');
+      if(!tag.isConnected){tag.hidden=true;tag.className='floor-tag';overlay.append(tag);}
+      tag.textContent=label.name;tag.dataset.tier=label.tier;tag.dataset.occupied=label.occupied;
+      oldLabels.delete(label.id);
+      return {...label,tag};
+    }):[];
+    for(const tag of oldLabels.values())tag.remove();
     const shell=upload('Cutaway accents and occupants',scene.shell,GPUBufferUsage.VERTEX);
     const models=uploadBatches(scene.models);
     const irradiance=upload('Baked floors, 18 probes each',scene.coefficients,GPUBufferUsage.STORAGE);
@@ -222,7 +323,7 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   }
   let completed=0, statStart=0, pending=0;
   function tick(now) {
-    if(!alive)return;
+    if(!alive||!active)return;
     raf=requestAnimationFrame(tick);
     if(!visible||document.hidden||!content){previous=null;statStart=0;completed=0;return;}
     if(!statStart)statStart=now;
@@ -232,29 +333,36 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
     }
     // Bound queue latency: HUD counts completed GPU submissions, not attempted rAFs.
     if(pending>=2)return;
-    const q=settings.quality,max=device.limits.maxTextureDimension2D,dpr=devicePixelRatio||1;
-    const w=Math.min(max,Math.round((cssSize?.width??canvas.clientWidth)*dpr));
-    const h=Math.min(max,Math.round((cssSize?.height??canvas.clientHeight)*dpr));
-    if(w<1||h<1)return;
-    if(!rt||rt.w!==w||rt.h!==h||rt.quality!==q)rebuildTargets(w,h,q);
+    const q=settings.quality, aa=settings.antiAliasing, max=device.limits.maxTextureDimension2D,dpr=devicePixelRatio||1;
+    const cssW=Math.round((cssSize?.width??canvas.clientWidth)*dpr),cssH=Math.round((cssSize?.height??canvas.clientHeight)*dpr);
+    if(cssW<1||cssH<1)return;
+    const fit=Math.min(1,max/cssW,max/cssH);
+    const w=Math.max(1,Math.floor(cssW*fit)),h=Math.max(1,Math.floor(cssH*fit));
+    if(!rt||rt.w!==w||rt.h!==h||rt.quality!==q||rt.aa!==aa)rebuildTargets(w,h,q,aa);
     const [, ,ao,reflection,volume,bokeh,dust]=QUALITY[q];
-    const centre=[0,(floorCount-1)*LEVEL*.5+1.22,0];
-    const aspect=w/h;
-    const dist=Math.max(11.15+10.5/Math.max(.47,aspect),floorCount*4.83+5.5)*zoom;
-    const {eye,vp,direction}=camera(aspect,yaw,pitch,dist,centre);
-    const focusPoint=deskPoints.get(selected);
+    const aspect=w/h, targetAvatar=avatars.get(selected), focusPoint=targetAvatar?.focus;
+    const dt=clamp(now-previousTime,0,100), ease=1-Math.exp(-dt*.009);
+    const centre=focusPoint||[0,(floorCount-1)*LEVEL*.5+1.22,0];
+    const overview=Math.max(11.15+10.5/Math.max(.47,aspect),floorCount*4.83+5.5);
+    const dist=(targetAvatar?Math.max(7.8,5.5/Math.max(.55,aspect)):overview)*zoom;
+    cameraCentre=cameraCentre?cameraCentre.map((v,i)=>mix(v,centre[i],ease)):centre;
+    cameraDistance=cameraDistance?mix(cameraDistance,dist,ease):dist;
+    const {eye,vp,direction}=camera(aspect,yaw,pitch,cameraDistance,cameraCentre);
+    const inv=inverse(vp);view={eye,vp,inv};
+    for(const label of floorLabels)positionTag(label.tag,label.anchor);
+    if(hoverPoint)updateHover();
     const requestedFocus=Math.max(.8,dot(sub(focusPoint||centre,eye),direction));
-    const dt=clamp(now-previousTime,0,100);
     focus=focus?mix(focus,requestedFocus,1-Math.exp(-dt*.011)):requestedFocus;
     canvas.dataset.focusTarget=focusPoint?'desk':'tower';
     canvas.dataset.focusDistance=focus.toFixed(2);
-    uniformData.set(vp,0);uniformData.set(inverse(vp),16);
+    uniformData.set(vp,0);uniformData.set(inv,16);
     uniformData.set((dt>=100?null:previous)||vp,32);uniformData.set(lightVP,48);
     uniformData.set([...eye,now*.001],64);uniformData.set([...SUN,floorCount],68);
     uniformData.set([focus,settings.dof?Math.max(2,rt.H*.017)*settings.dofStrength:0,
       settings.motion?settings.motionStrength*.98:0,1.42],72);
     uniformData.set([rt.W,rt.H,q==='low'?0:q==='medium'?1:2,aspect],76);
-    uniformData.set([ao,reflection,volume,bokeh],80);device.queue.writeBuffer(uniform,0,uniformData);
+    uniformData.set([ao,reflection,volume,bokeh],80);
+    uniformData.set([1/w,1/h,aa,0],84);device.queue.writeBuffer(uniform,0,uniformData);
     const encoder=device.createCommandEncoder({label:'OilSlick frame'});
     if(shadowDirty){
       const pass=encoder.beginRenderPass({label:'Static sunlight map',colorAttachments:[],depthStencilAttachment:dAttachment(rt.sh)});
@@ -287,10 +395,17 @@ export async function createTower(canvas, report, reportFrame = () => {}) {
   return {
     update, setGraphics(next) {
       const unit=(n,fallback)=>Number.isFinite(n)?clamp(n,0,1):fallback;
-      settings={quality:Object.hasOwn(QUALITY,next.quality)?next.quality:'medium',motion:next.motion===true,
+      const quality=Object.hasOwn(QUALITY,next.quality)?next.quality:'medium';
+      settings={quality,antiAliasing:chooseAA(quality,next.antiAliasing),motion:next.motion===true,
         motionStrength:unit(next.motionStrength,.45),dof:next.dof!==false,dofStrength:unit(next.dofStrength,.34)};
     },
-    setFocus(agentId) {selected=agentId;},
+    setActive(next) {
+      if(!alive||active===next)return;
+      active=next;previous=null;statStart=0;completed=0;
+      if(active) {cssSize=null;raf=requestAnimationFrame(tick);}
+      else {cancelAnimationFrame(raf);pointers.clear();hoverPoint=null;canvas.classList.remove('is-orbiting');updateHover();view=null;}
+    },
+    setFocus(agentId) {if(selected!==agentId){selected=agentId;zoom=1;}},
     destroy() {
       alive=false;cancelAnimationFrame(raf);listeners.abort();observer.disconnect();resizeObserver.disconnect();
       releaseRT();context.unconfigure();device.destroy();

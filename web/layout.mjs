@@ -3,7 +3,7 @@
 // then fill remaining seats by ID; overflow joins the middle block.
 export const DESKS_PER_FLOOR = 12;
 export function tierOf(agent) {
-  if (String(agent.id).startsWith('cron_')) return 'cron';
+  if (String(agent.id).replace(/^hermes:/, '').startsWith('cron_')) return 'cron';
   if (agent.kind === 'voice' || (agent.kind === 'main' && agent.platform === 'cli')) return 'penthouse';
   return 'middle';
 }
@@ -40,4 +40,24 @@ export function layoutAgents(agents, previous = null) {
     floors.push(...block);
   }
   return {floors};
+}
+
+// One ordered directory for the roster and projected labels. IDs are tier-local;
+// the displayed number reflects the physical stack, bottom to top.
+export function floorDirectory(layout) {
+  return layout.floors.map(({tier,level,seats},i)=>({
+    id:`${tier}:${level}`, tier, index:i, occupied:seats.filter(Boolean).length,
+    name:tier==='penthouse'?'PENTHOUSE':`${tier==='cron'?'CRON':'SUBAGENTS'} - FLOOR ${i+1}`,
+  }));
+}
+
+// Native attach/stop endpoints accept Hermes IDs, not provider-prefixed roster IDs.
+export function hermesSessionId(agent) {
+  if(typeof agent?.id!=='string'||(agent.provider&&agent.provider!=='hermes'))return null;
+  const id=agent.session_id??agent.id.replace(/^hermes:/,'');
+  return typeof id==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,179}$/.test(id)?id:null;
+}
+export function terminalSessionId(agent) {
+  if(agent?.terminal_available===false||agent?.capabilities?.terminal===false||agent?.terminal===false)return null;
+  return hermesSessionId(agent);
 }

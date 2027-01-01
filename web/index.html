@@ -1,3 +1,59 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OilSlick Office</title><link rel="stylesheet" href="/roster.css"><link rel="stylesheet" href="/terminal.css"><script type="module" src="/roster.js"></script><script type="module" src="/terminal-controls.js"></script></head>
-<body><main><header><div><p class="eyebrow">HERMES / LIVE OFFICE</p><h1>OilSlick <span>Office</span></h1><p class="subtitle">Your agents, at a glance.</p></div><div class="live" id="connection" role="status">Connecting</div></header><section class="panel" aria-labelledby="roster-title"><div class="panel-head"><div><p class="eyebrow">PIXEL OFFICE</p><h2 id="roster-title">Agent roster</h2></div><span id="count" class="count">—</span></div><p id="message" class="message" role="status">Connecting to the office…</p><div id="roster" class="roster" aria-label="Agents"></div></section></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OilSlick Office</title>
+  <link rel="stylesheet" href="/roster.css">
+  <link rel="stylesheet" href="/terminal.css">
+  <script type="module" src="/roster.js"></script>
+  <script type="module" src="/terminal-controls.js"></script>
+  <script type="module" src="/topbar.js"></script>
+</head>
+<body class="office-app">
+  <header class="office-topbar" aria-label="OilSlick Office controls">
+    <div class="office-brand" data-tauri-drag-region="deep">
+      <span class="office-mark" aria-hidden="true"></span><h1>OilSlick <span>Office</span></h1>
+    </div>
+    <div class="office-window-drag" data-tauri-drag-region></div>
+    <nav class="view-switcher" aria-label="Workspace view">
+      <button type="button" data-view="office" aria-pressed="true" aria-controls="office-view">Office</button>
+      <button type="button" data-view="grid" aria-pressed="false" aria-controls="grid-view">Grid</button>
+    </nav>
+    <div class="topbar-actions">
+      <details class="agent-picker">
+        <summary><span aria-hidden="true">+</span> Agent</summary>
+        <div class="agent-picker-panel"><p>Agent presets <small>Spawning is not enabled yet</small></p><ul></ul></div>
+      </details>
+      <button type="button" data-settings aria-haspopup="dialog" aria-controls="office-settings">Settings</button>
+    </div>
+    <div class="window-controls" role="group" aria-label="Window controls" hidden>
+      <button type="button" data-window="minimize" aria-label="Minimize" title="Minimize"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5h10"/></svg></button>
+      <button type="button" data-window="toggleMaximize" aria-label="Maximize" title="Maximize"><svg aria-hidden="true" class="maximize-icon" viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></svg><svg aria-hidden="true" class="restore-icon" viewBox="0 0 16 16"><path d="M3.5 5.5h7v7h-7zM5.5 5.5v-2h7v7h-2"/></svg></button>
+      <button type="button" data-window="close" aria-label="Close" title="Close"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section id="office-view" aria-label="Office">
+      <aside class="roster-shell" aria-label="Office roster">
+        <details class="roster-disclosure">
+          <summary><span>Agent roster</span><span id="count" class="count">—</span></summary>
+          <div class="roster-panel">
+            <div class="roster-bar"><span id="connection" class="live" role="status">Connecting</span></div>
+            <p id="message" class="message" role="status">Connecting to the office…</p>
+            <div id="roster" class="roster" aria-label="Agents"></div>
+          </div>
+        </details>
+      </aside>
+    </section>
+    <section id="grid-view" aria-labelledby="grid-title" hidden>
+      <div class="grid-empty">
+        <span class="grid-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <p class="eyebrow">WORKSPACES</p>
+        <h2 id="grid-title">Workspace grid</h2>
+        <p>Coming next</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

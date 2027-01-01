@@ -42,8 +42,8 @@ test('all manifest GLBs retain positions, normals, indices and authored material
   assert.throws(()=>packStaticMesh(bad),/transform-baked/);
 });
 
-test('every model is placed, with one batch per asset and 12 aligned desks per tier',()=>{
-  const roster=[{id:'cron_testing'},{id:'middle_testing',kind:'subagent'},{id:'top_testing',kind:'main',platform:'cli'}];
+test('every model is placed, with one batch per asset and aligned occupied desks',()=>{
+  const roster=[{id:'cron_testing'},{id:'middle_testing',kind:'subagent'},...Array.from({length:4},(_,i)=>({id:`top_${i}`,kind:'main',platform:'cli'}))];
   const layout=layoutAgents(roster), office=buildTower(layout),city=buildCity(makePack());
   const placedIds=[...office.models.keys(),...city.models.keys()].sort();
   assert.deepEqual(placedIds,[...TOWER_MODELS].sort());
@@ -51,29 +51,29 @@ test('every model is placed, with one batch per asset and 12 aligned desks per t
   for(const [i,floor] of layout.floors.entries()) {
     const at=(id)=>instanceRows(office.models.get(id)).filter(r=>r[3]===i);
     const stations=[...at('desk'),...at('exec-desk')];
-    const {tier}=floor;
-    assert.equal(stations.length,DESKS_PER_FLOOR);
-    assert.equal(at('chair').length,DESKS_PER_FLOOR);
-    assert.equal(at('monitor').length,DESKS_PER_FLOOR);
-    assert.equal(at('keyboard').length,DESKS_PER_FLOOR);
+    const {tier}=floor, occupied=floor.seats.filter(Boolean).length;
+    assert.equal(stations.length,occupied);
+    assert.equal(at('chair').length,occupied);
+    assert.equal(at('monitor').length,occupied);
+    assert.equal(at('keyboard').length,occupied);
     assert.equal(at('wall-panel').length,6);
     assert.equal(at('elevator-core').length,1);
     assert.equal(at('floor-slab').length,tier==='penthouse'?2:1);
     assert.ok(at('floor-slab').some(r=>r[7]===M.floor),'SSR walking surface');
     for(let seat=0;seat<DESKS_PER_FLOOR;seat++) {
+      const agent=floor.seats[seat];if(!agent)continue;
       const {x,z,sign}=deskAnchor(seat,tier);
       assert.ok(stations.some(r=>Math.abs(r[0]-x)<1e-5&&Math.abs(r[2]-z)<1e-5));
       const monitor=at('monitor').find(r=>r[11]===seat);
       near(monitor[0],x);near(monitor[2],z-.265*sign);near(monitor[8],sign);
-      const agent=floor.seats[seat];
-      if(agent) assert.deepEqual(office.desks.get(agent.id),[x,i*LEVEL+1.19,z+.16*sign]);
+      assert.deepEqual(office.desks.get(agent.id),[x,i*LEVEL+1.19,z+.16*sign]);
     }
     if(tier==='cron') {
       assert.equal(at('server-rack').length,8);assert.equal(at('ceiling-light').length,2);
       assert.equal(at('mug').length,0);
     } else {
-      assert.equal(at('server-rack').length,0);assert.equal(at('mug').length,12);
-      assert.equal(at('office-plant').length,2);assert.equal(at('desk-lamp').length,12);
+      assert.equal(at('server-rack').length,0);assert.equal(at('mug').length,occupied);
+      assert.equal(at('office-plant').length,2);assert.equal(at('desk-lamp').length,occupied);
       assert.ok(at('papers').length>0);
     }
     if(tier==='penthouse') {
