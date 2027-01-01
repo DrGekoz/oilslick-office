@@ -1,0 +1,68 @@
+{
+  "agents": [
+    {
+      "id": "local-d379fbc6e7ea36c24381c5b8b4bd7fd98412275389970e6873616f7e7e6d94a4",
+      "label": "cli 6d94a4",
+      "kind": "main",
+      "status": "working",
+      "tool": "skill_manage",
+      "activity": "typing",
+      "detail": "",
+      "platform": "cli",
+      "first_seen": 1798788550.2342532,
+      "updated_at": 1798792496.0137165
+    },
+    {
+      "id": "local-9065ea86b3f2caf919b5384a394b55a85a6d665204803abfce4a936e0dacf84a",
+      "label": "cron acf84a",
+      "kind": "main",
+      "status": "idle",
+      "tool": "",
+      "activity": "",
+      "detail": "session started",
+      "platform": "cron",
+      "first_seen": 1798792055.8478284,
+      "updated_at": 1798792055.8478284
+    },
+    {
+      "id": "20270101_192905_a19bf1",
+      "label": "Author the owned two-wind…",
+      "kind": "subagent",
+      "status": "thinking",
+      "tool": "",
+      "activity": "reading",
+      "detail": "",
+      "platform": "",
+      "first_seen": 1798792145.7471757,
+      "updated_at": 1798792498.8095114,
+      "parent": "local-033fe8b1600d2ab2f349dff80e525696604c3c178cd969278500b075f345a9e4"
+    }
+  ],
+  "leaderboard": [
+    {
+      "id": "DrGekoz",
+      "name": "DrGekoz",
+      "ops": 1013012,
+      "tools": 431931,
+      "sessions": 8084,
+      "time_ms": 107307877819.00557,
+      "tier": {
+        "t": 406,
+        "ops": 777022,
+        "name": "The Nova Dream",
+        "icon": "406_Amethyst_Celestial_Winged_orig85",
+        "material": "Amethyst",
+        "calls": 388511,
+        "sessions": 7929
+      }
+    }
+  ],
+  "stats": {
+    "ops": 1013012,
+    "tools": 431931,
+    "sessions": 8084,
+    "time_ms": 107307877819.00557,
+    "users": 1
+  },
+  "ts": 1798792506.3794146
+}

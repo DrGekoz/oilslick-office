@@ -9,9 +9,15 @@ use axum::{
 use serde_json::json;
 
 pub fn router(port: u16) -> Router {
+    let bridge = crate::bridge::Bridge::configured();
+    let office = bridge.clone();
+    let health = bridge.clone();
     Router::new()
         .route("/", get(|| async { Html(include_str!("../../web/index.html")) }))
-        .route("/api/office/health", get(|| async { Json(json!({"ok": true, "service": "oilslick-office"})) }))
+        .route("/roster.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/roster.css")) }))
+        .route("/roster.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/roster.js")) }))
+        .route("/api/office", get(move || { let b=office.clone(); async move { Json(b.state().await) } }))
+        .route("/api/office/health", get(move || { let b=health.clone(); async move { Json(b.health().await) } }))
         .fallback(fallback)
         .layer(middleware::from_fn_with_state(port, enforce_boundary))
 }
@@ -51,7 +57,7 @@ mod tests {
         let health = call("GET", "/api/office/health", "127.0.0.1:8799", None).await.unwrap();
         assert_eq!(health.status(), StatusCode::OK);
         let body = to_bytes(health.into_body(), 1024).await.unwrap();
-        assert_eq!(serde_json::from_slice::<serde_json::Value>(&body).unwrap()["ok"], true);
+        assert!(serde_json::from_slice::<serde_json::Value>(&body).unwrap().get("last_fetch").is_some());
         assert_eq!(call("GET", "/", "localhost:8799", None).await.unwrap().status(), StatusCode::OK);
         let unknown = call("GET", "/api/missing", "localhost:8799", None).await.unwrap();
         assert_eq!(unknown.status(), StatusCode::NOT_FOUND);

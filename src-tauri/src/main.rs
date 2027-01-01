@@ -1,7 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod boundary;
+mod bridge;
 mod server;
+use tauri::Manager;
 
 fn main() {
     let port = match std::env::var("OFFICE_PORT") {
@@ -18,5 +20,9 @@ fn main() {
             eprintln!("Office HTTP server failed: {error}");
         }
     });
-    tauri::Builder::default().run(tauri::generate_context!()).expect("Could not run OilSlick Office");
+    tauri::Builder::default().setup(move |app| {
+        let window = app.get_webview_window("main").ok_or("main window missing")?;
+        window.navigate(format!("http://127.0.0.1:{port}/").parse()?)?;
+        Ok(())
+    }).run(tauri::generate_context!()).expect("Could not run OilSlick Office");
 }
