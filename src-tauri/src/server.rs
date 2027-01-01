@@ -17,13 +17,16 @@ pub fn router(port: u16) -> Router {
     let bridge = crate::bridge::Bridge::configured();
     let office = bridge.clone();
     let feeds = std::sync::Arc::new(crate::feeds::Feeds::default());
+    let settings_feeds = feeds.clone();
+    let settings_feeds_patch = feeds.clone();
+    let settings_office = office.clone();
     let health = bridge.clone();
     let kill_one = bridge.clone();
     let kill_all = bridge.clone();
     let terminals = terminal::Manager::default();
     let terminal_reads = terminals.clone();
     Router::new()
-        .route("/", get(|| async { Html(include_str!("../../web/index.html").replace("</head>", "<link rel=\"stylesheet\" href=\"/app.css\"><script type=\"module\" src=\"/main.mjs\"></script></head>")) }))
+        .route("/", get(|| async { Html(include_str!("../../web/index.html")) }))
         .route("/app.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/app.css")) }))
         .route("/main.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/main.mjs")) }))
         .route("/layout.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/layout.mjs")) }))
@@ -43,6 +46,8 @@ pub fn router(port: u16) -> Router {
         .route("/grid/cell-terminal.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/cell-terminal.mjs")) }))
         .route("/grid/layouts.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/layouts.mjs")) }))
         .route("/grid/store.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/grid/store.mjs")) }))
+        .route("/settings.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/settings.css")) }))
+        .route("/settings.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/settings.mjs")) }))
         .route("/mobile.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/mobile.css")) }))
         .route("/mobile.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/mobile.js")) }))
         .route("/agent-card.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/agent-card.css")) }))
@@ -56,6 +61,7 @@ pub fn router(port: u16) -> Router {
         .route("/api/office/terminal/{action}", get(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap| { let m=terminal_reads.clone(); async move {terminal::handle_get(m,action,headers).await} }).post(move |axum::extract::Path(action): axum::extract::Path<String>, headers: axum::http::HeaderMap, body: axum::body::Bytes| { let m=terminals.clone(); async move {terminal::handle(m,action,headers,body).await} }))
         .route("/api/office", get(move || { let b=office.clone(); let f=feeds.clone(); async move { Json(crate::feeds::office_state(b, f).await) } }))
         .route("/api/office/health", get(move || { let b=health.clone(); async move { Json(b.health().await) } }))
+        .route("/api/settings/providers", get(move || { let f=settings_feeds.clone(); let b=settings_office.clone(); async move { let office=crate::feeds::office_state(b, f.clone()).await; Json(crate::feeds::provider_settings(&f, &office)) } }).patch(move |body: axum::body::Bytes| { let f=settings_feeds_patch.clone(); async move { match crate::feeds::patch_providers(&f, &body) { Ok(t) => Json(json!({"ok": true, "providers": {"hermes": t.hermes, "codex": t.codex, "claude": t.claude}})).into_response(), Err((code, message)) => (StatusCode::from_u16(code).unwrap_or(StatusCode::BAD_REQUEST), Json(json!({"ok": false, "error": message}))).into_response() } } }))
         .route("/api/agent/kill", post(move |body: axum::body::Bytes| {let b=kill_one.clone(); async move {kill_request(b, body, false).await}}))
         .route("/api/agent/kill_all", post(move |body: axum::body::Bytes| {let b=kill_all.clone(); async move {kill_request(b, body, true).await}}))
         .fallback(fallback)

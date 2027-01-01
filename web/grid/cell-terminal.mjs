@@ -20,6 +20,24 @@ export function reconcileSessions(workspaces, sessions) {
   const byToken=new Map((sessions||[]).map(s=>[s.token,s]));
   return workspaces.map(w=>({...w,cells:w.cells.map(c=>{const s=byToken.get(c.token);return {...c, ended:!s || s.alive===false, ...(s?{label:c.customLabel||s.label||c.label,preset:s.preset||c.preset,provider:s.provider||c.provider}: {})};})}));
 }
+
+// Terminal appearance knobs from the Settings dialog (web/settings.mjs).
+const OFFICE_THEMES={dark:{background:'#080c13',foreground:'#dce7f2',cursor:'#91dbed'},light:{background:'#f6f8fb',foreground:'#1b2432',cursor:'#1d6fa5'}};
+function officeTerminalLook(){
+  const s=window.officeTerminalSettings||{},o={};
+  if(Number.isFinite(s.fontSize))o.fontSize=s.fontSize;
+  if(Number.isFinite(s.lineHeight))o.lineHeight=s.lineHeight;
+  if(s.cursorStyle)o.cursorStyle=s.cursorStyle;
+  if(typeof s.cursorBlink==='boolean')o.cursorBlink=s.cursorBlink;
+  if(s.theme&&OFFICE_THEMES[s.theme])o.theme=OFFICE_THEMES[s.theme];
+  return o;
+}
+function applyOfficeTerminalSettings(term,host){
+  if(term&&term.options)Object.assign(term.options,officeTerminalLook());
+  const s=window.officeTerminalSettings||{};
+  if(host&&host.style&&Number.isFinite(s.opacity))host.style.opacity=String(s.opacity);
+}
+
 export function createCellTerminal(host, {cell, workspace, getWorkspace=()=>workspace, onUpdate=()=>{}, onError=()=>{}}) {
   let term,fit,observer,token=cell.token||null,after=0,abort,gen=0,visible=false,disposed=false,timer,chain=Promise.resolve(),lastSize='';
   let state={...cell};
@@ -30,7 +48,7 @@ export function createCellTerminal(host, {cell, workspace, getWorkspace=()=>work
   }
   async function setup() {
     if(term)return; await loadTerminalAssets(); if(disposed)return;
-    term=new window.Terminal({allowProposedApi:true,fontFamily:'"Cascadia Mono", Consolas, monospace',fontSize:12,scrollback:10000,cursorBlink:true,theme:{background:'#080c13',foreground:'#dce7f2'}});
+    term=new window.Terminal({allowProposedApi:true,fontFamily:'"Cascadia Mono", Consolas, monospace',fontSize:12,scrollback:10000,cursorBlink:true,theme:{background:'#080c13',foreground:'#dce7f2'},...officeTerminalLook()});applyOfficeTerminalSettings(term,host);fitNow();
     fit=new window.FitAddon.FitAddon();term.loadAddon(fit);term.loadAddon(new window.Unicode11Addon.Unicode11Addon());term.unicode.activeVersion='11';term.open(host);
     term.onData(data=>{const current=token;if(!current)return;chain=chain.catch(()=>{}).then(()=>terminalApi('input',{token:current,data})).catch(onError);});
     observer=new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(fitNow,90);});observer.observe(host); fitNow();

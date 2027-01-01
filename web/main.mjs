@@ -1,6 +1,7 @@
 import {layoutAgents} from './layout.mjs';
 import {createTower, QUALITY, DEFAULT_AA, chooseAA} from './tower.mjs';
 import {createAgentCard} from './agent-card.mjs';
+import {mountSettings} from './settings.mjs';
 createAgentCard();
 
 const defaults = {quality:'medium',antiAliasing:DEFAULT_AA.medium,motion:false,motionStrength:.45,dof:true,dofStrength:.34};
@@ -28,21 +29,7 @@ stage.innerHTML=`<canvas aria-label="Cutaway tower showing live agents"></canvas
   <button type="button" class="tower-overview" hidden>Back to tower</button>
   <p class="tower-hint">Drag to orbit · Scroll or pinch to zoom · Select an agent</p>`;
 office.prepend(stage);
-const panel=document.createElement('dialog');
-panel.id='office-settings';panel.className='tower-settings';panel.setAttribute('aria-labelledby','graphics-title');
-panel.innerHTML=`<header><div><p class="eyebrow">SETTINGS</p><h2 id="graphics-title">Graphics</h2></div>
-  <form method="dialog"><button type="submit">Close</button></form></header>
-    <div class="tower-options">
-      <label>Quality <select class="quality-select"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
-      <label>Anti-aliasing <select class="aa-select"><option value="0">Off</option><option value="2">2×</option><option value="4">4×</option></select></label>
-      <label><input type="checkbox" class="fps-toggle"> FPS HUD</label>
-      <label><input type="checkbox" class="dof-toggle"> Depth of field</label>
-      <label class="tower-range">Aperture strength <input type="range" class="dof-strength" min="0" max="1" step=".01"></label>
-      <label><input type="checkbox" class="motion-toggle"> Motion blur</label>
-      <label class="tower-range">Motion strength <input type="range" class="motion-strength" min="0" max="1" step=".01"></label>
-      <p class="focus-note">Focus follows the selected agent’s desk. With no desk selected, it follows the tower centre.</p>
-    </div>`;
-document.body.append(panel);
+const panel=mountSettings();
 const el = q => panel.querySelector(q);
 const status=stage.querySelector('.tower-status'),canvas=stage.querySelector('canvas'),fpsHud=stage.querySelector('.fps-hud'),fpsToggle=el('.fps-toggle');
 const quality=el('.quality-select'),aa=el('.aa-select');

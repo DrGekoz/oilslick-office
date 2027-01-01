@@ -1,0 +1,19 @@
+.office-topbar .office-brand [data-about-brand]{font:inherit;letter-spacing:inherit;color:inherit;padding:0 2px;min-height:26px}
+.office-settings{width:min(590px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.office-settings header,.office-about header{margin:0 0 14px}.office-settings header h2,.office-about header h2{font-size:20px}
+.settings-tabs{display:flex;gap:3px;overflow-x:auto;border-bottom:1px solid var(--chrome-border);margin-bottom:16px}
+.tower-settings .settings-tabs button{flex:1;border:0;border-radius:5px 5px 0 0;background:transparent;color:var(--chrome-muted);padding:9px 10px}
+.tower-settings .settings-tabs button[aria-selected=true]{background:#263442;color:#d8fbff;box-shadow:inset 0 -2px #68c9da}
+.office-settings .settings-section:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;font-size:13px;min-height:120px}
+.office-settings .settings-section label{display:inline-flex;align-items:center;gap:8px;min-height:32px}
+.office-settings input:not([type=checkbox]):not([type=range]),.office-settings select{max-width:100%;width:auto;border:1px solid #416073;border-radius:5px;padding:5px 7px;background:#131b25;color:var(--text);font:inherit}
+.office-settings input[type=number]{width:70px!important}.office-settings input[type=checkbox]{accent-color:#68c9da}
+.office-settings .settings-note,.office-settings h3,.office-settings .provider-list{flex-basis:100%}
+.office-settings h3,.office-about h3{font-size:14px;margin:6px 0 0}.settings-note{color:var(--dim);font-size:12px;line-height:1.5;margin:0}
+.provider-list{display:grid;gap:2px}.office-settings .provider-row{padding:7px 8px;border:1px solid var(--chrome-border);border-radius:5px;display:flex}.provider-status{margin-left:auto;color:var(--dim);text-transform:capitalize}
+.office-settings footer{border-top:1px solid var(--chrome-border);padding-top:12px;margin-top:16px}.tower-settings .settings-about{border:0;background:none;color:#9adce8;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.office-settings :is(button,input,select):focus-visible,.office-about :is(button,a):focus-visible{outline:2px solid #68c9da;outline-offset:2px}
+.office-about{width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;font-size:14px;line-height:1.55}.office-about p{margin:0 0 12px}.office-about ul{padding-left:20px;margin-bottom:0}.office-about a{color:#9adce8}
+html.theme-light{color-scheme:light;--slate-0:#edf2f6;--slate-2:#fff;--text:#172434;--dim:#42566b;--mute:#586c80;--line:#aab8c8;--chrome-border:#b4c2cf;--chrome-surface:#f4f7fa;--chrome-ink:#172434;--chrome-muted:#40566a}
+.theme-light body{background:#e8eff4}.theme-light .office-topbar{background:#e4ecf2}.theme-light .view-switcher{background:#d6e1e9}.theme-light .view-switcher button[aria-pressed=true]{background:#b6ccd9;color:#122634}.theme-light .tower-settings{background:#f6f9fb;color:var(--text);border-color:#9dadbc}.theme-light .tower-settings button{background:#e2ebf1;color:var(--text);border-color:#a9b9c8}.theme-light .tower-settings .settings-tabs button{background:transparent;color:#40566a}.theme-light .tower-settings .settings-tabs button[aria-selected=true]{background:#d3e7ee;color:#183d4a}.theme-light .office-settings input:not([type=checkbox]):not([type=range]),.theme-light .office-settings select{background:#fff;color:#172434;border-color:#9dadbc}.theme-light .settings-about,.theme-light .office-about a{color:#13596b}.theme-light .roster-panel,.theme-light .roster-disclosure>summary,.theme-light .office-app .office-controls,.theme-light .agent-picker-panel{background:#f2f6f9;color:#172434}.theme-light .roster-floor h3{background:#d9e6ec;color:#284b63}.theme-light #grid-view{background:#dfe9ef}
+@media(max-width:480px){.office-settings{padding:14px}.tower-settings .settings-tabs button{padding:9px 7px;font-size:12px}.office-settings .settings-section:not([hidden]){gap:9px 12px}}

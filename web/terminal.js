@@ -5,6 +5,24 @@ function script(src){return new Promise((resolve,reject)=>{const s=document.crea
 function load(){return assets||= (async()=>{let css=document.querySelector('#office-xterm-css');if(!css){css=document.createElement('link');css.id='office-xterm-css';css.rel='stylesheet';css.href='/vendor/xterm/xterm.css';document.head.append(css);}await script('/vendor/xterm/xterm.js');await Promise.all([script('/vendor/xterm/addon-fit.js'),script('/vendor/xterm/addon-unicode11.js')]);})().catch(e=>{assets=null;throw e;});}
 const headers={'Content-Type':'application/json','X-OilSlick-Terminal':'1'};
 async function api(action,body,opts={}){const r=await fetch('/api/office/terminal/'+action,{method:'POST',headers,body:JSON.stringify(body),...opts});const v=await r.json();if(!r.ok)throw Object.assign(new Error(v.error||'Terminal request failed'),{status:r.status});return v;}
+
+// Terminal appearance knobs from the Settings dialog (web/settings.mjs).
+const OFFICE_THEMES={dark:{background:'#080c13',foreground:'#dce7f2',cursor:'#91dbed'},light:{background:'#f6f8fb',foreground:'#1b2432',cursor:'#1d6fa5'}};
+function officeTerminalLook(){
+  const s=window.officeTerminalSettings||{},o={};
+  if(Number.isFinite(s.fontSize))o.fontSize=s.fontSize;
+  if(Number.isFinite(s.lineHeight))o.lineHeight=s.lineHeight;
+  if(s.cursorStyle)o.cursorStyle=s.cursorStyle;
+  if(typeof s.cursorBlink==='boolean')o.cursorBlink=s.cursorBlink;
+  if(s.theme&&OFFICE_THEMES[s.theme])o.theme=OFFICE_THEMES[s.theme];
+  return o;
+}
+function applyOfficeTerminalSettings(term,host){
+  if(term&&term.options)Object.assign(term.options,officeTerminalLook());
+  const s=window.officeTerminalSettings||{};
+  if(host&&host.style&&Number.isFinite(s.opacity))host.style.opacity=String(s.opacity);
+}
+
 export function createOfficeTerminal(modal,{onSelect,touch}={}){
  const body=modal?.querySelector('.office-body');if(!body)return null;
  const pane=document.createElement('aside');pane.className='office-terminal';pane.hidden=true;pane.setAttribute('aria-label','Selected agent native Hermes terminal');
@@ -49,7 +67,7 @@ export function createOfficeTerminal(modal,{onSelect,touch}={}){
    await load();if(version!==generation)return;
    // xterm's disableStdin also drops the DSR cursor reply needed for ConPTY to
    // start. Gate keyboard input here and all outgoing data in inputData instead.
-   term=new window.Terminal({allowProposedApi:true,fontFamily:'"Cascadia Mono", Consolas, "Segoe UI Emoji", monospace',fontSize:12,lineHeight:1.15,scrollback:10000,cursorBlink:true,convertEol:false,screenReaderMode:true,theme:{background:'#080c13',foreground:'#dce7f2',cursor:'#91dbed'},linkHandler:{activate:(_e,uri)=>{try{const u=new URL(uri);if(['https:','http:'].includes(u.protocol))window.open(u.href,'_blank','noopener');}catch{}}}});
+   term=new window.Terminal({allowProposedApi:true,fontFamily:'"Cascadia Mono", Consolas, "Segoe UI Emoji", monospace',fontSize:12,lineHeight:1.15,scrollback:10000,cursorBlink:true,convertEol:false,screenReaderMode:true,theme:{background:'#080c13',foreground:'#dce7f2',cursor:'#91dbed'},linkHandler:{activate:(_e,uri)=>{try{const u=new URL(uri);if(['https:','http:'].includes(u.protocol))window.open(u.href,'_blank','noopener');}catch{}}},...officeTerminalLook()});applyOfficeTerminalSettings(term,host);
    fit=new window.FitAddon.FitAddon();term.loadAddon(fit);term.loadAddon(new window.Unicode11Addon.Unicode11Addon());term.unicode.activeVersion='11';term.open(host);term.attachCustomKeyEventHandler(()=>state?.ready===true);fitNow();term.onData(inputData);
    ro=new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(fitNow,90);});ro.observe(host);
    const result=await api('open',{agent_id:sessionId,cols,rows});if(version!==generation){api('close',{token:result.token}).catch(()=>{});return;}
@@ -65,5 +83,6 @@ export function createOfficeTerminal(modal,{onSelect,touch}={}){
  pane.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!state?.ready||!input.value)return;const text=input.value;input.value='';term.paste(text);term.input('\r',true);if(!touch)input.focus();});
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();pane.querySelector('form').requestSubmit();}});
  window.addEventListener('pagehide',close);
- return {open,close,syncAgents,get state(){return state;},get visible(){return !pane.hidden;},get terminal(){return term;},get selected(){return agent?.id;},destroy(){disposed=true;close();window.removeEventListener('pagehide',close);pane.remove();}};
+ const onLook=()=>applyOfficeTerminalSettings(term,host);window.addEventListener('office-terminal-settings',onLook);
+ return {open,close,syncAgents,get state(){return state;},get visible(){return !pane.hidden;},get terminal(){return term;},get selected(){return agent?.id;},destroy(){disposed=true;close();window.removeEventListener('pagehide',close);window.removeEventListener('office-terminal-settings',onLook);pane.remove();}};
 }
