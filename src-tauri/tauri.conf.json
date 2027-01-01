@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OilSlick Office",
+  "version": "0.1.0",
+  "identifier": "com.drgekoz.oilslickoffice",
+  "build": { "frontendDist": "../web" },
+  "app": {
+    "windows": [{ "title": "OilSlick Office", "width": 1100, "height": 720 }],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": { "active": false }
+}

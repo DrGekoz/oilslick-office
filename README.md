@@ -38,12 +38,36 @@ server — the Office only.
   and serving on `127.0.0.1:8113` (see its README).
 - Windows 10/11, WebView2 runtime (ships with Windows 11).
 
+## Developer run (Windows)
+
+Install the Rust stable MSVC toolchain, Visual Studio C++ build tools with the
+Windows SDK, and the WebView2 runtime. No Node installation is needed for this
+placeholder. From a clean checkout, using Git Bash:
+
+```bash
+cd src-tauri
+cargo test
+OFFICE_PORT=8799 cargo run
+```
+
+The window displays the bundled placeholder. In another terminal:
+
+```bash
+curl http://127.0.0.1:8799/api/office/health
+```
+
+`OFFICE_PORT` defaults to 8791; use another port while v1 is running. A port
+conflict stops startup instead of replacing the existing server. Build an exe
+with `cargo build --release` (output: `src-tauri/target/release/oilslick-office.exe`).
+This produces an executable, not an installer. The bridge, roster, terminal,
+tray and renderer are not implemented yet.
+
 ## Repository layout (v2)
 
 ```
-rust/            Tauri v2 app: bridge, HTTP server, terminal PTY, tray, autostart
-web/             page + raw WebGPU renderer (WGSL shaders, scene, UI)
-assets-src/      art source: image refs, Blender scripts, manifests
+src-tauri/       Tauri v2 shell and in-process HTTP server
+web/             placeholder page (future WebGPU renderer and UI)
+assets-src/      planned art source: image refs, Blender scripts, manifests
 plugins/         the customised pixel-office plugin the Office needs to run
 docs/            spec, ADRs, CONTEXT.md
 ```
