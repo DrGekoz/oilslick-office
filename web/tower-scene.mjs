@@ -184,9 +184,11 @@ export function buildTower(layout) {
       }
     }
     if(tier==='cron') {
-      for(const x of [-4.96,-3.96,-2.96,-1.96,1.96,2.96,3.96,4.96]) {
-        place('server-rack',x,WALK,-2.56,[1.11,1.15,.98],x<0?.12:-.12,{emission:1.05,tint:[.85,.87,1.25]});
-        blockers.push([[x,1.41,-2.56],[.38,1.17,.41]]);light(x,1.22,-2.07,p.screen,.15);
+      // Visible side banks frame the cutaway, while the rear bank leaves an elevator aisle.
+      for(const [x,z,yaw] of [[-3.3,-2.56,.1],[-2.24,-2.56,.1],[2.24,-2.56,-.1],[3.3,-2.56,-.1],
+        [-5.55,0,.29],[-5.55,1.07,.29],[5.55,0,-.29],[5.55,1.07,-.29]]) {
+        place('server-rack',x,WALK,z,[1.11,1.15,.98],yaw,{emission:1.30,tint:[.95,1.04,1.35]});
+        blockers.push([[x,1.41,z],[.38,1.17,.41]]);light(x,1.22,z+.49,p.screen,.23);
       }
     }
     const plant=(x,z,size,yaw)=>{
@@ -207,8 +209,10 @@ export function buildTower(layout) {
       add(3.65,5.49,-2.30,[.089,.085,.089],[1,.09,.045],M.lamp,1.25,0,.026);
     }
     if(tier==='penthouse') {
-      place('sofa',4.18,WALK,-.01,[1.04,1.08,.99],-Math.PI/2,{kind:M.cloth,tint:[1.72,.84,.70]});
-      place('sofa',-4.18,WALK,-.01,[1.04,1.08,.99],Math.PI/2,{kind:M.cloth,tint:[1.72,.84,.70]});
+      // Give the lounge a clear silhouette at the cut edge; keep all 12 stations behind it.
+      place('sofa',.89,WALK,3.14,[1.02,1.06,.71],.13,{kind:M.cloth,tint:[2.24,1.18,.91]});
+      place('sofa',-4.18,WALK,-.01,[1.04,1.08,.99],1.12,{kind:M.cloth,tint:[2.24,1.18,.91]});
+      light(1.05,1.60,3.38,p.lamp,.39);
       plant(-5.31,.48,1.38,.42);plant(5.31,-.48,1.38,-.75);
       place('ceiling-light',0,3.29,-.63,[1.35,.87,1.26],0,{emission:2.1});
       light(0,2.93,-.63,p.lamp,1.22);

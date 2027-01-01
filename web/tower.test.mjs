@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {layoutAgents} from './layout.mjs';
-import {buildTower,chamferMesh,deskAnchor,DESKS_PER_FLOOR_PLACEHOLDER,LEVEL,M} from './tower-scene.mjs';
+import {layoutAgents,DESKS_PER_FLOOR} from './layout.mjs';
+import {buildTower,chamferMesh,deskAnchor,MODEL_INSTANCE_FLOATS,LEVEL,M} from './tower-scene.mjs';
 import {QUALITY} from './tower.mjs';
 
 const rows = buffer => Array.from({length:buffer.length/16},(_,i)=>buffer.subarray(i*16,i*16+16));
@@ -25,17 +25,19 @@ test('100 occupied desks have exact floor probes and autofocus points',()=>{
   const scene=buildTower(layout);
   assert.equal(scene.desks.size,100);assert.equal(scene.coefficients.length,9*18*8);
   assert.ok(scene.coefficients.every(Number.isFinite));
-  const materialRows=rows(scene.shell);
   for(const [index,floor] of layout.floors.entries()) {
     const probe=scene.coefficients.subarray(index*18*8,(index+1)*18*8);
     assert.ok(probe.some(x=>x>.05));
-    assert.equal(materialRows.filter(r=>r[3]===index && r[7]===M.floor).length,1);
-    assert.equal(materialRows.filter(r=>r[3]===index && r[7]===M.screen).length,12);
+    const forFloor=id=>rows(scene.models.get(id)??[]).filter(r=>r[3]===index);
+    assert.equal(forFloor('floor-slab').filter(r=>r[7]===M.floor).length,1);
+    assert.equal(forFloor('monitor').filter(r=>r[7]===M.screen).length,DESKS_PER_FLOOR);
+    assert.equal(forFloor('desk').length+forFloor('exec-desk').length,DESKS_PER_FLOOR);
     for(const [seat,agent] of floor.seats.entries()) if(agent) {
-      assert.deepEqual(scene.desks.get(agent.id),[(seat%6-2.5)*1.835,index*LEVEL+1.19,seat<6?-2+.16:2.04-.16]);
+      const {x,z,sign}=deskAnchor(seat,floor.tier);
+      assert.deepEqual(scene.desks.get(agent.id),[x,index*LEVEL+1.19,z+.16*sign]);
     }
   }
-  assert.ok(rows(scene.city).filter(r=>r[7]===M.city).length>130);
+  assert.equal(scene.models.get('monitor').length/MODEL_INSTANCE_FLOATS,9*DESKS_PER_FLOOR);
   assert.equal(scene.desks.get('not-in-roster'),undefined);
 });
 

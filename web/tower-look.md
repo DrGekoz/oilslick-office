@@ -1,6 +1,12 @@
-# Tower renderer: Ticket 05
+# Tower renderer
 
-Dependency-free WebGPU. `tower-scene.mjs` owns the procedural cutaway kit and irradiance bake, `tower-shaders.mjs` owns the WGSL, `tower.mjs` owns the camera, resource lifetime and render graph, and `main.mjs` owns graphics preferences and existing roster events. The rendered occupants are still the procedural stand-ins pending the separate rigged art pack.
+Dependency-free WebGPU. `assets-loader.mjs` packs the 18 transform-baked, indexed GLBs, retaining authored vertex normals, bounds and material slots. `tower-scene.mjs` places the meshes and bakes per-floor light probes, `tower-shaders.mjs` owns the WGSL, `tower.mjs` owns the camera, resource lifetime and render graph, and `main.mjs` owns graphics preferences and roster events. The occupants still use stand-ins pending the separate rigged art pack.
+
+## Room and skyline meshes
+
+- Every floor uses the authored slab, rear/side wall panels, elevator and ceiling lighting. The front remains open for the cutaway camera. Cron floors have eight racks and dim violet light; middle floors carry the full 12-station open-plan kit; the penthouse keeps 12 seats with two executive desks and a warm lounge with sofas and planters.
+- Desk location, monitor orientation and autofocus share the same seat anchors. Each GLB is uploaded once and drawn with one indexed instance batch per active pass. Interior batches participate in the sun depth and HDR material passes. The two skyline assets cover the near buildings, with procedural buildings and aerial fog further away.
+- The mesh path maps glTF metal/roughness, emissive strength and iridescence into the existing material lighting. HDR emission goes to bloom and the slabs retain the signed roughness mask for screen-space reflection.
 
 | Pass | Writes | Makes visible |
 | --- | --- | --- |
@@ -21,4 +27,4 @@ Dependency-free WebGPU. `tower-scene.mjs` owns the procedural cutaway kit and ir
 - **Not applicable:** exterior tree dapple/scatter/drift and foliage emitters (this pass is an occupied interior and distant city, not a planted landscape); terrain slope splatting; separate gameplay/VFX emitters; water/puddles/swimming/caustics, flow maps, wakes, wet ripples or underwater effects (dry tower).
 - **Performance:** the HUD counts completed GPU submissions, not attempted animation callbacks; it is not a GPU timer or a monitor refresh measurement. Low/Medium render internally at 62%/82% and present natively; High renders and presents natively.
 
-`node --test web/tower.test.mjs` exercises the geometry layout, 100 real layout slots (synthetic unit fixture), probe allocations, desk-focus anchors, an empty roster, and monotonic preset budgets. The runtime gate uses isolated Chrome/CDP and the release executable on port 8799, with a 2560×1440 backing canvas and route-byte checks. No test changes the live agent roster or invokes the kill/terminal API.
+`node --test web/layout.test.mjs web/tower.test.mjs web/tower-assets.test.mjs` checks layout, the 100-seat fixture, desk anchors, presets, packed GLB attributes/materials and per-tier placement. The runtime gate uses isolated Chrome/CDP with the release executable on port 8799, a 2560×1440 backing canvas, route-byte checks and indexed draw checks in both opaque and sun-depth passes. The browser-only roster fixtures do not change the live roster or invoke the terminal/kill API.
