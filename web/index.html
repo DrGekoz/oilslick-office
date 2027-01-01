@@ -6,6 +6,11 @@
   <title>OilSlick Office</title>
   <link rel="stylesheet" href="/roster.css">
   <link rel="stylesheet" href="/terminal.css">
+  <link rel="stylesheet" href="/grid/grid.css">
+  <link rel="stylesheet" href="/agent-card.css">
+  <link rel="stylesheet" href="/agent-settings.css">
+  <link rel="stylesheet" href="/mobile.css">
+  <script type="module" src="/mobile.js"></script>
   <script type="module" src="/roster.js"></script>
   <script type="module" src="/terminal-controls.js"></script>
   <script type="module" src="/topbar.js"></script>
@@ -46,14 +51,11 @@
         </details>
       </aside>
     </section>
-    <section id="grid-view" aria-labelledby="grid-title" hidden>
-      <div class="grid-empty">
-        <span class="grid-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <p class="eyebrow">WORKSPACES</p>
-        <h2 id="grid-title">Workspace grid</h2>
-        <p>Coming next</p>
-      </div>
-    </section>
+    <section id="grid-view" aria-label="Workspaces" hidden></section>
   </main>
+  <script type="module">
+    import {mountGridView} from '/grid/grid-view.mjs';
+    window.officeGrid = mountGridView(document.querySelector('#grid-view'));
+  </script>
 </body>
 </html>

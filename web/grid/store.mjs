@@ -19,6 +19,7 @@ export function createWorkspace({ name = 'Workspace', folder = '', colorIndex = 
     cells: [],
     rects: layoutFor(1).cells,
     template: 1,
+    workspaceDangerous: 'inherit',
   };
 }
 
@@ -66,6 +67,7 @@ export function sanitize(raw) {
       cells: w.cells.slice(0, MAX_CELLS).map((c) => ({ ...c })),
       rects: w.rects.slice(0, MAX_CELLS).map((r) => ({ ...r })),
       template: Number(w.template) || w.rects.length || 1,
+      workspaceDangerous: ['inherit','on','off'].includes(w.workspaceDangerous) ? w.workspaceDangerous : 'inherit',
     }));
   if (!workspaces.length) return null;
   return { version: 1, active: Math.min(Math.max(0, Number(raw.active) || 0), workspaces.length - 1), workspaces };

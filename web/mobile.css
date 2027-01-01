@@ -1,0 +1,29 @@
+.mobile-connection-dot,.mobile-terminal-button{display:none}
+#office-view.office-fallback{background:radial-gradient(ellipse at 30% 0%,#202b3a,#090d17 70%)}
+#office-view.office-fallback .tower-stage{display:none}
+.office-fallback-notice{padding:12px;margin-bottom:8px;border:1px solid #476478;border-radius:8px;background:#101d2a;color:#e1f4f8;font-size:13px;line-height:1.4;pointer-events:auto}
+.office-fallback-notice button{margin-top:8px;padding:6px 9px;border:1px solid #608795;border-radius:5px;background:#19313d;color:#e1f4f8;font:inherit;cursor:pointer}
+#office-view.office-fallback .roster-shell{width:min(480px,calc(100% - 32px))}
+#office-view.office-fallback .roster-panel .roster{max-height:calc(100dvh - 260px)}
+
+@media (max-width:760px), (pointer:coarse){
+  #office-view .roster-shell,#office-view.office-fallback .roster-shell{position:fixed;z-index:35;top:auto;right:0;bottom:0;left:0;width:100%;pointer-events:auto;border:1px solid #35475a;border-bottom:0;border-radius:16px 16px 0 0;background:#0c1320;box-shadow:0 -12px 32px #0009;padding-bottom:env(safe-area-inset-bottom)}
+  #office-view .roster-disclosure>summary{position:relative;display:flex;width:100%;min-height:62px;padding:19px 104px 8px 16px;border:0;border-radius:16px 16px 0 0;background:transparent;touch-action:none;user-select:none}
+  #office-view .roster-disclosure>summary::before{content:'';position:absolute;top:7px;left:50%;width:42px;height:4px;transform:translateX(-50%);border-radius:9px;background:#718194}
+  #office-view .roster-disclosure>summary::after{margin-left:auto}
+  #office-view .mobile-connection-dot{display:block;width:9px;height:9px;border-radius:50%;background:#9a9eaa;flex:none}
+  #office-view .mobile-connection-dot.online{background:#34ffb0}#office-view .mobile-connection-dot.offline{background:#ff4d6d}
+  #office-view .mobile-terminal-button{display:block;position:absolute;right:12px;bottom:calc(13px + env(safe-area-inset-bottom));z-index:1;padding:7px 10px;border:1px solid #567784;border-radius:6px;background:#19313d;color:#e1f4f8;font:600 12px 'Segoe UI',sans-serif;cursor:pointer}
+  #office-view .roster-disclosure[open]~.mobile-terminal-button{bottom:auto;top:19px}
+  #office-view .mobile-terminal-button:disabled{opacity:.45;cursor:not-allowed}
+  #office-view .roster-panel{margin:0;border:0;border-top:1px solid #273144;border-radius:0;background:transparent;box-shadow:none;max-height:calc(70dvh - 62px);overflow:auto;overscroll-behavior:contain}
+  #office-view .roster-panel .roster,#office-view.office-fallback .roster-panel .roster{max-height:none;overflow:visible}
+  #office-view .office-fallback-notice{position:fixed;top:calc(var(--topbar-height) + 8px);left:8px;right:8px;margin:0;border:1px solid #476478;border-radius:8px;padding:10px 16px;box-shadow:0 8px 24px #0009}
+  #office-view .tower-hint,#office-view .fps-hud{bottom:calc(76px + env(safe-area-inset-bottom))}
+  #office-view .tower-overview{bottom:calc(108px + env(safe-area-inset-bottom))}
+  .office-app #office-view .office-controls{display:none;position:fixed;z-index:50;inset:var(--topbar-height) 0 0;width:100%;max-height:none;border:0;border-radius:0;background:#0c101a;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
+  .office-app #office-view.mobile-terminal-open .office-controls:not([hidden]){display:block}
+  .office-app #office-view .office-terminal{padding:14px}
+  .office-app #office-view .office-terminal-screen{height:clamp(180px,48dvh,650px)}
+  .office-app .agent-card{top:calc(var(--topbar-height) + 8px);bottom:auto;right:8px;left:auto;width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 145px);z-index:32;border-radius:10px}
+}

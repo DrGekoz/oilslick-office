@@ -1,4 +1,7 @@
+import {agentSettings, openCustomDialog} from './agent-settings.mjs';
+export {openCustomDialog};
 // Desktop chrome is optional; the same shell serves ordinary browsers.
+function initTopbar() {
 const bar = document.querySelector('.office-topbar');
 const office = document.querySelector('#office-view');
 const grid = document.querySelector('#grid-view');
@@ -18,21 +21,15 @@ bar.querySelector('[data-settings]').addEventListener('click', () => {
   if (dialog && !dialog.open) dialog.showModal();
 });
 
-// Ticket 16 owns spawning and PATH detection. Do not invoke commands here.
-const presets = [
-  'Claude Code', 'Codex', 'Gemini CLI', 'Grok Build', 'Antigravity', 'Muse Code',
-  'OpenCode', 'GitHub Copilot', 'Cursor Agent', 'Droid', 'Goose', 'Aider',
-  'MiniMax', 'Hermes Agent', 'Kimi', 'Kilocode', 'PowerShell', 'Command Prompt',
-  'Git Bash', 'Custom',
-];
 const picker = bar.querySelector('.agent-picker');
+const panel = picker.querySelector('.agent-picker-panel');
+const heading=panel.querySelector('p'); heading.textContent='Agent presets';
 const presetList = picker.querySelector('ul');
-for (const name of presets) {
-  const item = document.createElement('li');
-  const button = document.createElement('button');
-  button.type = 'button'; button.disabled = true; button.textContent = name;
-  item.append(button); presetList.append(item);
-}
+const dangerLabel=document.createElement('label');dangerLabel.className='agent-danger-toggle';
+const dangerInput=document.createElement('input');dangerInput.type='checkbox';dangerInput.checked=agentSettings.dangerous;dangerInput.onchange=()=>agentSettings.setDangerous(dangerInput.checked);
+dangerLabel.append(dangerInput,document.createTextNode(' Dangerous mode'));panel.insertBefore(dangerLabel,presetList);
+window.addEventListener('office-agent-settings-change',()=>{dangerInput.checked=agentSettings.dangerous;});
+picker.addEventListener('toggle',async()=>{if(!picker.open)return;presetList.textContent='Loading presets…';try{const response=await fetch('/api/office/terminal/presets',{headers:{'X-OilSlick-Terminal':'1'}});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Could not load presets');presetList.replaceChildren();for(const p of data.presets){const item=document.createElement('li'),button=document.createElement('button'),dot=document.createElement('span'),name=document.createElement('span');button.type='button';button.disabled=!p.available;button.title=p.reason||p.name;dot.className='agent-preset-dot';dot.style.backgroundColor=p.brand_color||'#999';name.textContent=p.name;button.append(dot,name);if(!p.available){const status=document.createElement('small');status.textContent='not on PATH';button.append(status);}button.onclick=()=>{picker.open=false;if(p.id==='custom')openCustomDialog();else{window.officeGrid?.addAgent(p.id);document.querySelector('[data-view="grid"]')?.click();}};item.append(button);presetList.append(item);}}catch(error){presetList.textContent=error.message;}});
 document.addEventListener('pointerdown', e => { if (!picker.contains(e.target)) picker.open = false; });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && picker.open) { picker.open = false; picker.querySelector('summary').focus(); }
@@ -59,3 +56,5 @@ if (native) {
   window.addEventListener('resize', () => run(syncMaximized));
   run(syncMaximized);
 }
+}
+if(typeof document!=='undefined' && document.querySelector('.office-topbar')) initTopbar();

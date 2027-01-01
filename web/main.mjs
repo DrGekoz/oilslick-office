@@ -1,5 +1,7 @@
 import {layoutAgents} from './layout.mjs';
 import {createTower, QUALITY, DEFAULT_AA, chooseAA} from './tower.mjs';
+import {createAgentCard} from './agent-card.mjs';
+createAgentCard();
 
 const defaults = {quality:'medium',antiAliasing:DEFAULT_AA.medium,motion:false,motionStrength:.45,dof:true,dofStrength:.34};
 const storageKey = 'office.graphics.v1';
@@ -70,18 +72,39 @@ fpsToggle.addEventListener('change',()=>{
   try {localStorage.setItem('office.fpsHud',String(fpsToggle.checked));} catch {}
 });
 const overview=stage.querySelector('.tower-overview');
-overview.addEventListener('click',()=>window.officeSelection?.select(null));
+let floorTier=null,tourEnabled=true;
+const syncOverview=()=>{overview.hidden=!window.officeSelection?.agentId&&!floorTier;};
+overview.addEventListener('click',()=>{window.dispatchEvent(new CustomEvent('office-floor-focus',{detail:{tier:null}}));window.officeSelection?.select(null);});
 window.addEventListener('office-view-change',e=>renderer?.setActive(e.detail.view==='office'));
-window.addEventListener('office-selection-change',e=>{renderer?.setFocus(e.detail.agentId);overview.hidden=!e.detail.agentId;});
+window.addEventListener('office-selection-change',e=>{renderer?.setFocus(e.detail.agentId);syncOverview();});
+window.addEventListener('office-floor-focus',e=>{
+  floorTier=e.detail?.tier??null;
+  if(floorTier&&window.officeSelection?.agentId)window.officeSelection.select(null);
+  renderer?.focusFloor(floorTier);syncOverview();
+});
+// tray.rs dispatches this DOM event as well as its native event; listen once only.
+window.addEventListener('pause-tour',()=>{tourEnabled=!tourEnabled;renderer?.setTour(tourEnabled);});
 window.addEventListener('office-roster-change',e=>{
   layout=e.detail.layout;renderer?.update(layout);
 });
+function showFallback() {
+  office.classList.add('office-fallback');
+  const notice=document.createElement('div');
+  notice.className='office-fallback-notice';notice.setAttribute('role','status');
+  const message=document.createElement('p');
+  message.textContent='WebGPU is not available in this browser — showing the plain roster and terminal.';
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Try the 3D office';
+  retry.addEventListener('click',()=>location.reload());
+  notice.append(message,retry);office.querySelector('.roster-shell').prepend(notice);
+  if(!matchMedia('(max-width: 760px), (pointer: coarse)').matches) office.querySelector('.roster-disclosure').open=true;
+}
 try {
+  if (!navigator.gpu) throw new Error('WebGPU unavailable');
   renderer=await createTower(canvas,text=>{status.textContent=text;status.hidden=false;},(fps,ms)=>{
     if(fpsToggle.checked) fpsHud.textContent=`${fps.toFixed(1)} FPS / ${ms.toFixed(1)} ms`;
   },id=>window.officeSelection?.select(id));
-  renderer.update(window.officeSelection?.layout??layout);renderer.setGraphics(graphics);renderer.setFocus(window.officeSelection?.agentId);
+  renderer.update(window.officeSelection?.layout??layout);renderer.setGraphics(graphics);renderer.setFocus(window.officeSelection?.agentId);renderer.focusFloor(floorTier);renderer.setTour(tourEnabled);syncOverview();
   renderer.setActive(!office.hidden);
   status.hidden=true;
   window.addEventListener('pagehide',e=>{if(!e.persisted) renderer.destroy();});
-} catch(e) { console.error('Tower:',e);status.textContent=e.message; }
+} catch(e) { console.error('Tower:',e);showFallback(); }
