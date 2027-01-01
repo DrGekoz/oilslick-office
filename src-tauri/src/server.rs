@@ -26,6 +26,8 @@ pub fn router(port: u16) -> Router {
         .route("/main.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/main.mjs")) }))
         .route("/layout.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/layout.mjs")) }))
         .route("/tower.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower.mjs")) }))
+        .route("/tower-scene.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower-scene.mjs")) }))
+        .route("/tower-shaders.mjs", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/tower-shaders.mjs")) }))
         .route("/roster.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("../../web/roster.css")) }))
         .route("/roster.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/roster.js")) }))
         .route("/terminal.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("../../web/terminal.js")) }))

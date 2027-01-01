@@ -1,25 +1,605 @@
 {
   "version": 1,
-  "status": "partial-blockout",
+  "status": "asset-pack",
   "boundsConvention": "Blender Z-up meters, min then max; exported GLB is glTF Y-up",
   "assets": [
     {
       "id": "floor-slab",
       "glb": "web/assets/models/floor-slab.glb",
-      "reference": "assets-src/references/floor-slab.png",
+      "reference": "assets-src/references/floor-slab-isolated.png",
       "script": "assets-src/floor-slab.py",
-      "geometrySource": "assets-src/floor-slab.forma",
-      "triangles": 12,
-      "bounds": [[-6, -3.5, -0.32], [6, 3.5, 0]]
+      "scriptArgs": [],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 924,
+      "bounds": [
+        [
+          -6.0,
+          -3.5,
+          -0.32
+        ],
+        [
+          6.0,
+          3.5,
+          0.0
+        ]
+      ],
+      "slots": [
+        "Bronze",
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "StoneCool",
+        "StoneWarm"
+      ],
+      "mount": "walk surface at z=0",
+      "bytes": 100736,
+      "formaSource": "assets-src/floor-slab.forma"
+    },
+    {
+      "id": "wall-panel",
+      "glb": "web/assets/models/wall-panel.glb",
+      "reference": "assets-src/references/wall-panel.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "wall-panel"
+      ],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 888,
+      "bounds": [
+        [
+          -1.495,
+          -0.146,
+          0.0
+        ],
+        [
+          1.495,
+          0.12,
+          2.8
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "SignalBlue",
+        "StoneCool"
+      ],
+      "mount": "base, width 3 m",
+      "bytes": 98224
     },
     {
       "id": "desk",
       "glb": "web/assets/models/desk.glb",
       "reference": "assets-src/references/desk.png",
       "script": "assets-src/desk.py",
-      "geometrySource": "assets-src/desk.forma",
-      "triangles": 80,
-      "bounds": [[-0.68, -0.36, 0], [0.68, 0.36, 0.76]]
+      "scriptArgs": [],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 648,
+      "bounds": [
+        [
+          -0.68,
+          -0.36,
+          0.0
+        ],
+        [
+          0.68,
+          0.36,
+          0.76
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "FilmTeal",
+        "FilmViolet",
+        "Obsidian",
+        "SignalBlue",
+        "StoneCool",
+        "Titanium"
+      ],
+      "mount": "base, worktop at z=.76",
+      "bytes": 72988,
+      "formaSource": "assets-src/desk.forma"
+    },
+    {
+      "id": "chair",
+      "glb": "web/assets/models/chair.glb",
+      "reference": "assets-src/references/chair.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "chair"
+      ],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 1912,
+      "bounds": [
+        [
+          -0.320552,
+          -0.371006,
+          0.0
+        ],
+        [
+          0.320552,
+          0.327,
+          1.266012
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "FilmViolet",
+        "Gunmetal",
+        "Leather",
+        "Rubber",
+        "Titanium",
+        "Weave"
+      ],
+      "mount": "base; faces +Y in Blender",
+      "bytes": 202228
+    },
+    {
+      "id": "monitor",
+      "glb": "web/assets/models/monitor.glb",
+      "reference": "assets-src/references/monitor.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "monitor"
+      ],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 448,
+      "bounds": [
+        [
+          -0.31,
+          -0.1155,
+          0.0
+        ],
+        [
+          0.31,
+          0.1155,
+          0.486
+        ]
+      ],
+      "slots": [
+        "CityBlue",
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "Screen",
+        "SignalBlue"
+      ],
+      "mount": "desktop; screen faces -Y in Blender",
+      "bytes": 52624
+    },
+    {
+      "id": "keyboard",
+      "glb": "web/assets/models/keyboard.glb",
+      "reference": "assets-src/references/keyboard.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "keyboard"
+      ],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 904,
+      "bounds": [
+        [
+          -0.2265,
+          -0.0885,
+          0.0
+        ],
+        [
+          0.2265,
+          0.0885,
+          0.036907
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "SignalAmber",
+        "SignalBlue"
+      ],
+      "mount": "desktop",
+      "bytes": 99348
+    },
+    {
+      "id": "desk-lamp",
+      "glb": "web/assets/models/desk-lamp.glb",
+      "reference": "assets-src/references/desk-lamp.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "desk-lamp"
+      ],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 668,
+      "bounds": [
+        [
+          -0.1125,
+          -0.248,
+          0.0
+        ],
+        [
+          0.1125,
+          0.086114,
+          0.397
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "Diffuser",
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "Titanium"
+      ],
+      "mount": "desktop",
+      "bytes": 74928
+    },
+    {
+      "id": "elevator-core",
+      "glb": "web/assets/models/elevator-core.glb",
+      "reference": "assets-src/references/elevator-core.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "elevator-core"
+      ],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 1784,
+      "bounds": [
+        [
+          -1.53,
+          -1.4795,
+          0.0
+        ],
+        [
+          1.36,
+          1.675,
+          3.1305
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "Bronze",
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "SignalAmber",
+        "SignalBlue",
+        "StoneCool"
+      ],
+      "mount": "base, a single story; doors face -Y in Blender",
+      "bytes": 190652
+    },
+    {
+      "id": "server-rack",
+      "glb": "web/assets/models/server-rack.glb",
+      "reference": "assets-src/references/server-rack.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "server-rack"
+      ],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 1656,
+      "bounds": [
+        [
+          -0.3405,
+          -0.428,
+          0.0
+        ],
+        [
+          0.3405,
+          0.4055,
+          2.058
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "CityBlue",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "SignalAmber",
+        "SignalBlue",
+        "Titanium"
+      ],
+      "mount": "base; rack face -Y in Blender",
+      "bytes": 177120
+    },
+    {
+      "id": "sofa",
+      "glb": "web/assets/models/sofa.glb",
+      "reference": "assets-src/references/sofa.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "sofa"
+      ],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 1036,
+      "bounds": [
+        [
+          -1.245,
+          -0.4525,
+          0.0
+        ],
+        [
+          1.245,
+          0.486227,
+          0.821956
+        ]
+      ],
+      "slots": [
+        "FilmViolet",
+        "Gunmetal",
+        "IndigoLeather",
+        "Leather",
+        "Obsidian",
+        "Titanium"
+      ],
+      "mount": "base",
+      "bytes": 111400
+    },
+    {
+      "id": "exec-desk",
+      "glb": "web/assets/models/exec-desk.glb",
+      "reference": "assets-src/references/exec-desk.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "exec-desk"
+      ],
+      "geometrySource": "assets-src/furniture.mjs",
+      "triangles": 916,
+      "bounds": [
+        [
+          -1.14,
+          -0.5,
+          0.0
+        ],
+        [
+          1.14,
+          0.5,
+          0.8
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "Bronze",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "StoneCool",
+        "StoneWarm",
+        "Titanium"
+      ],
+      "mount": "base, worktop at z=.8",
+      "bytes": 101412
+    },
+    {
+      "id": "planter",
+      "glb": "web/assets/models/planter.glb",
+      "reference": "assets-src/references/planter.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "planter"
+      ],
+      "geometrySource": "assets-src/dressing.mjs",
+      "triangles": 1456,
+      "bounds": [
+        [
+          -0.229,
+          -0.229,
+          0.0
+        ],
+        [
+          0.229,
+          0.229,
+          0.375
+        ]
+      ],
+      "slots": [
+        "FilmTeal",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "Soil",
+        "StoneCool"
+      ],
+      "mount": "base, plant socket at z=.35",
+      "bytes": 152652
+    },
+    {
+      "id": "office-plant",
+      "glb": "web/assets/models/office-plant.glb",
+      "reference": "assets-src/references/office-plant.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "office-plant"
+      ],
+      "geometrySource": "assets-src/dressing.mjs",
+      "triangles": 1340,
+      "bounds": [
+        [
+          -0.400166,
+          -0.429438,
+          -0.000217
+        ],
+        [
+          0.43758,
+          0.365715,
+          0.980003
+        ]
+      ],
+      "slots": [
+        "LeafDark",
+        "LeafTip",
+        "LeafVein"
+      ],
+      "mount": "bare stem base; insert into planter",
+      "bytes": 140072
+    },
+    {
+      "id": "ceiling-light",
+      "glb": "web/assets/models/ceiling-light.glb",
+      "reference": "assets-src/references/ceiling-light.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "ceiling-light"
+      ],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 396,
+      "bounds": [
+        [
+          -0.775,
+          -0.1229,
+          -0.3025
+        ],
+        [
+          0.775,
+          0.1229,
+          0.0
+        ]
+      ],
+      "slots": [
+        "Diffuser",
+        "FilmViolet",
+        "Gunmetal",
+        "Obsidian",
+        "Titanium"
+      ],
+      "mount": "underside fixture extends below z=0",
+      "bytes": 43940
+    },
+    {
+      "id": "skyline-block-a",
+      "glb": "web/assets/models/skyline-block-a.glb",
+      "reference": "assets-src/references/skyline-block-a.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "skyline-block-a"
+      ],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 1732,
+      "bounds": [
+        [
+          -1.605,
+          -1.325,
+          0.0
+        ],
+        [
+          1.605,
+          1.325,
+          13.815
+        ]
+      ],
+      "slots": [
+        "CityAmber",
+        "CityBlue",
+        "GlassDark",
+        "Gunmetal",
+        "Obsidian",
+        "SignalAmber",
+        "Titanium"
+      ],
+      "mount": "base",
+      "bytes": 183856
+    },
+    {
+      "id": "skyline-block-b",
+      "glb": "web/assets/models/skyline-block-b.glb",
+      "reference": "assets-src/references/skyline-block-b.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "skyline-block-b"
+      ],
+      "geometrySource": "assets-src/architecture.mjs",
+      "triangles": 1432,
+      "bounds": [
+        [
+          -2.355,
+          -1.625,
+          0.0
+        ],
+        [
+          2.355,
+          1.625,
+          7.9815
+        ]
+      ],
+      "slots": [
+        "Blackened",
+        "CityAmber",
+        "CityBlue",
+        "GlassDark",
+        "Gunmetal",
+        "Obsidian"
+      ],
+      "mount": "base",
+      "bytes": 152444
+    },
+    {
+      "id": "mug",
+      "glb": "web/assets/models/mug.glb",
+      "reference": "assets-src/references/mug.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "mug"
+      ],
+      "geometrySource": "assets-src/dressing.mjs",
+      "triangles": 1046,
+      "bounds": [
+        [
+          -0.052277,
+          -0.052819,
+          0.0
+        ],
+        [
+          0.096185,
+          0.052819,
+          0.103
+        ]
+      ],
+      "slots": [
+        "Ceramic",
+        "Coffee",
+        "FilmViolet"
+      ],
+      "mount": "desktop",
+      "bytes": 110256
+    },
+    {
+      "id": "papers",
+      "glb": "web/assets/models/papers.glb",
+      "reference": "assets-src/references/papers.png",
+      "script": "assets-src/build_pack.py",
+      "scriptArgs": [
+        "papers"
+      ],
+      "geometrySource": "assets-src/dressing.mjs",
+      "triangles": 500,
+      "bounds": [
+        [
+          -0.12212,
+          -0.15908,
+          0.0
+        ],
+        [
+          0.125659,
+          0.159929,
+          0.0154
+        ]
+      ],
+      "slots": [
+        "FilmViolet",
+        "Ink",
+        "Paper",
+        "PaperEdge"
+      ],
+      "mount": "desktop",
+      "bytes": 54920
     }
   ]
 }

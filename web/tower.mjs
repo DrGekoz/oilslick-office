@@ -1,98 +1,263 @@
-// Greybox renderer. Each instance is three vec4s: position, size, colour.
-const shader = `
-struct Camera { vp: mat4x4f };
-@group(0) @binding(0) var<uniform> camera: Camera;
-struct In { @location(0) p: vec3f, @location(1) pos: vec4f, @location(2) size: vec4f, @location(3) colour: vec4f };
-struct Out { @builtin(position) p: vec4f, @location(0) colour: vec4f, @location(1) world: vec3f };
-@vertex fn vs(i: In) -> Out { var o: Out; o.world = i.p * i.size.xyz + i.pos.xyz; o.p = camera.vp * vec4f(o.world, 1); o.colour = i.colour; return o; }
-fn aces(x: vec3f) -> vec3f { return clamp((x*(2.51*x+vec3f(0.03)))/(x*(2.43*x+vec3f(0.59))+vec3f(0.14)), vec3f(0.0), vec3f(1.0)); }
-@fragment fn fs(i: Out, @builtin(front_facing) front: bool) -> @location(0) vec4f {
- var n = normalize(cross(dpdx(i.world), dpdy(i.world))); if (!front) { n = -n; }
- let diffuse = abs(dot(n, normalize(vec3f(-0.35, 0.8, 0.48))));
- let edge = pow(1.0 - abs(n.z), 3.0);
- let light = 0.37 + 0.75*diffuse;
- let color = i.colour.rgb * light + edge*vec3f(0.018,0.027,0.04);
- return vec4f(aces(color), 1.0);
+import {buildTower, chamferMesh, LEVEL, SUN} from './tower-scene.mjs';
+import {sceneWGSL, screenWGSL, volumeWGSL, finishWGSL, dustWGSL} from './tower-shaders.mjs';
+
+// Quality changes the actual work, not the canvas's presentation resolution.
+// [internal scale, shadow map, AO taps, SSR steps, volume taps, bokeh taps, dust/floor]
+export const QUALITY = Object.freeze({
+  low: Object.freeze([.62, 768, 6, 12, 8, 9, 80]),
+  medium: Object.freeze([.82, 1280, 9, 19, 13, 15, 176]),
+  high: Object.freeze([1, 2048, 13, 27, 20, 23, 320]),
+});
+const HDR = 'rgba16float', DEPTH = 'depth24plus';
+const VERTEX = [
+  {arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,offset:i*12,format:'float32x3'}))},
+  {arrayStride:64,stepMode:'instance',attributes:[3,4,5,6].map((i,j)=>({shaderLocation:i,offset:j*16,format:'float32x4'}))},
+];
+const norm = v => {const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot = (a,b) => a.reduce((s,x,i)=>s+x*b[i],0);
+const sub = (a,b) => a.map((x,i)=>x-b[i]);
+const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const mix = (x,y,w) => x+(y-x)*w;
+function mul(a,b) {
+  const o=new Float32Array(16);
+  for(let c=0;c<4;c++) for(let r=0;r<4;r++) for(let k=0;k<4;k++) o[c*4+r]+=a[k*4+r]*b[c*4+k];
+  return o;
 }
-`;
-const cube = new Float32Array([
- -1,-1,1, 1,-1,1, 1,1,1, -1,-1,1, 1,1,1, -1,1,1,
- 1,-1,-1, -1,-1,-1, -1,1,-1, 1,-1,-1, -1,1,-1, 1,1,-1,
- -1,-1,-1, -1,-1,1, -1,1,1, -1,-1,-1, -1,1,1, -1,1,-1,
- 1,-1,1, 1,-1,-1, 1,1,-1, 1,-1,1, 1,1,-1, 1,1,1,
- -1,1,1, 1,1,1, 1,1,-1, -1,1,1, 1,1,-1, -1,1,-1,
- -1,-1,-1, 1,-1,-1, 1,-1,1, -1,-1,-1, 1,-1,1, -1,-1,1
-]);
-function norm(v){const d=Math.hypot(...v)||1;return v.map(x=>x/d)}
-function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
-function dot(a,b){return a.reduce((s,x,i)=>s+x*b[i],0)}
-function multiply(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}
-function cameraMatrix(aspect,yaw,pitch,distance,center){
- const eye=[center[0]+distance*Math.sin(yaw)*Math.cos(pitch),center[1]+distance*Math.sin(pitch),center[2]+distance*Math.cos(yaw)*Math.cos(pitch)];
- const z=norm(eye.map((v,i)=>v-center[i])),x=norm(cross([0,1,0],z)),y=cross(z,x);
- const view=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
- const f=1/Math.tan(Math.PI/8), near=.1,far=10000;
- return multiply(new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,far/(near-far),-1,0,0,near*far/(near-far),0]),view);
+function inverse(m) {
+  // Four-column Gauss-Jordan; guards homogeneous reconstruction after resize.
+  const a=Array.from({length:4},(_,r)=>Array.from({length:8},(_,c)=>c<4?m[c*4+r]:Number(r===c-4)));
+  for(let p=0;p<4;p++) {
+    let r=p;
+    for(let i=p+1;i<4;i++) if(Math.abs(a[i][p])>Math.abs(a[r][p])) r=i;
+    [a[p],a[r]]=[a[r],a[p]];
+    const d=a[p][p]; for(let c=0;c<8;c++) a[p][c]/=d;
+    for(let y=0;y<4;y++) if(y!==p){const s=a[y][p];for(let c=0;c<8;c++)a[y][c]-=s*a[p][c];}
+  }
+  return Float32Array.from({length:16},(_,i)=>a[i%4][4+Math.floor(i/4)]);
 }
-function boxes(layout){
- const data=[];
- const add=(pos,size,color)=>data.push(...pos,0,...size,0,...color,1);
- const colors={cron:[.035,.045,.065],middle:[.065,.085,.13],penthouse:[.16,.105,.075]};
- // Static distant silhouettes and lit windows; purely decorative, never roster data.
- for(let b=0;b<26;b++){
-   const x=(b-12.5)*2.5, h=3+(Math.sin(b*71.17)*.5+.5)*12;
-   add([x,h/2-2,-18],[1.05,h/2,.5],[.018,.025,.05]);
-   for(let row=0;row<Math.floor(h/1.15);row++) for(let col=0;col<3;col++) {
-     if(Math.sin(b*143.7+row*24.1+col*65.3)>.15) add([x+(col-1)*.48,row*1.15-1.7,-17.48],[.11,.19,.025],(b+row)%3===0?[.35,.24,.13]:[.12,.24,.33]);
-   }
- }
- layout.floors.forEach((floor,i)=>{
-   const y=i*3.5,c=colors[floor.tier];
-   add([0,y,0],[6,.16,3.5],c);
-   add([0,y+.17,3.48],[6,.035,.035],floor.tier==='penthouse'?[.55,.28,.08]:[.05,.30,.42]);
-   add([0,y+1.5,-3.4],[6,1.4,.1],c.map(v=>v*.7));
-   add([-5.9,y+1.5,0],[.1,1.4,3.5],c.map(v=>v*.8));
-   add([5.9,y+1.5,0],[.1,1.4,3.5],c.map(v=>v*.8));
-   add([0,y+2.75,-3.25],[4.8,.035,.04],floor.tier==='penthouse'?[.6,.32,.12]:[.10,.35,.48]);
-   for(let s=0;s<12;s++){
-     const x=(s%6-2.5)*1.8,z=s<6?-1.6:1.4;
-     add([x,y+.50,z],[.68,.12,.48],[.10,.12,.16]);
-     add([x,y+.88,z-.25],[.32,.25,.035],[.025,.035,.05]);
-     add([x,y+.89,z-.205],[.27,.19,.012],floor.tier==='penthouse'?[.65,.32,.12]:[.10,.42,.55]);
-     if(floor.seats[s]) add([x,y+1.15,z+.14],[.25,.43,.25],[.78,.79,.80]);
-   }
- });
- return new Float32Array(data);
+function look(eye,centre) {
+  const z=norm(sub(eye,centre)), x=norm(cross([0,1,0],z)), y=cross(z,x);
+  return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
 }
-export async function createTower(canvas, report, reportFrame = () => {}){
- if(!navigator.gpu) throw new Error('WebGPU is unavailable in this browser. The roster remains available.');
- const adapter=await navigator.gpu.requestAdapter(); if(!adapter)throw new Error('No WebGPU adapter available.');
- const device=await adapter.requestDevice(); const context=canvas.getContext('webgpu'); if(!context)throw new Error('WebGPU canvas unavailable.');
- device.addEventListener('uncapturederror',e=>{console.error('WebGPU:',e.error);report(`WebGPU error: ${e.error.message}`)});
- device.lost.then(info=>report(`WebGPU device lost: ${info.message || info.reason}`));
- const format=navigator.gpu.getPreferredCanvasFormat();context.configure({device,format,alphaMode:'opaque'});
- const module=device.createShaderModule({code:shader});
- const compilation=await module.getCompilationInfo(); const errors=compilation.messages.filter(m=>m.type==='error'); if(errors.length)throw new Error(errors.map(e=>e.message).join('; '));
- const pipeline=await device.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'vs',buffers:[{arrayStride:12,attributes:[{shaderLocation:0,offset:0,format:'float32x3'}]},{arrayStride:48,stepMode:'instance',attributes:[{shaderLocation:1,offset:0,format:'float32x4'},{shaderLocation:2,offset:16,format:'float32x4'},{shaderLocation:3,offset:32,format:'float32x4'}]}]},fragment:{module,entryPoint:'fs',targets:[{format}]},primitive:{topology:'triangle-list',cullMode:'none'},depthStencil:{format:'depth24plus',depthWriteEnabled:true,depthCompare:'less'}});
- const vertices=device.createBuffer({size:cube.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});device.queue.writeBuffer(vertices,0,cube);
- const uniform=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
- const bind=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}}]});
- let instances=null,count=0,depth=null,width=0,height=0,floorCount=1,yaw=.25,pitch=.22,zoom=1,drag=null;
- canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-.25,Math.min(1.25,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]});
- const end=()=>drag=null; canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
- function update(layout){const data=boxes(layout);const next=device.createBuffer({size:Math.max(4,data.byteLength),usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});if(data.length)device.queue.writeBuffer(next,0,data);if(instances)instances.destroy();instances=next;count=data.length/12;floorCount=layout.floors.length;}
- let frames=0, fpsStart=performance.now();
- function frame(now){
-  frames++; if(now-fpsStart>=1000){const ms=(now-fpsStart)/frames;reportFrame(1000/ms,ms);frames=0;fpsStart=now;}
-  const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,max=device.limits.maxTextureDimension2D;
-  const w=Math.min(max,Math.max(1,Math.floor(rect.width*dpr))),h=Math.min(max,Math.max(1,Math.floor(rect.height*dpr)));
-  if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;if(depth)depth.destroy();depth=device.createTexture({size:[w,h],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT});}
-  const center=[0,(floorCount-1)*3.5/2+.8,0], distance=Math.max(19,floorCount*4.7)*zoom;
-  device.queue.writeBuffer(uniform,0,cameraMatrix(w/h,yaw,pitch,distance,center));
-  const encoder=device.createCommandEncoder();const pass=encoder.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),clearValue:{r:.035,g:.043,b:.06,a:1},loadOp:'clear',storeOp:'store'}],depthStencilAttachment:{view:depth.createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
-  if(instances){pass.setPipeline(pipeline);pass.setBindGroup(0,bind);pass.setVertexBuffer(0,vertices);pass.setVertexBuffer(1,instances);pass.draw(36,count);}pass.end();device.queue.submit([encoder.finish()]);requestAnimationFrame(frame);
- }
- requestAnimationFrame(frame);return {update};
+function camera(aspect,yaw,pitch,distance,centre) {
+  const orbit=[Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+  const eye=centre.map((c,i)=>c+orbit[i]*distance);
+  const lens=1/Math.tan(Math.PI/8.9), near=.45, far=260;
+  const vp=mul(new Float32Array([lens/aspect,0,0,0,0,lens,0,0,0,0,far/(near-far),-1,0,0,near*far/(near-far),0]),look(eye,centre));
+  return {eye, vp, direction:orbit.map(v=>-v)};
+}
+function sunMatrix(floors) {
+  const centre=[0,((floors-1)*LEVEL+3.55)/2-.55,0];
+  const eye=centre.map((c,i)=>c+SUN[i]*50);
+  const xx=8.9,yy=Math.max(7.6,.53*floors*LEVEL+5.2),near=7,far=93;
+  return mul(new Float32Array([1/xx,0,0,0,0,1/yy,0,0,0,0,1/(near-far),0,0,0,near/(near-far),1]),look(eye,centre));
+}
+
+export async function createTower(canvas, report, reportFrame = () => {}) {
+  if(!navigator.gpu) throw new Error('WebGPU is unavailable in this browser. The roster remains available.');
+  const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+  if(!adapter) throw new Error('No WebGPU adapter available. The roster remains available.');
+  const device=await adapter.requestDevice(); const context=canvas.getContext('webgpu');
+  if(!context){device.destroy();throw new Error('WebGPU canvas unavailable.');}
+  const format=navigator.gpu.getPreferredCanvasFormat();
+  context.configure({device,format,alphaMode:'opaque'});
+  const module = async (label,code) => {
+    const m=device.createShaderModule({label,code});
+    const errors=(await m.getCompilationInfo()).messages.filter(x=>x.type==='error');
+    if(errors.length) throw new Error(`${label}: ${errors.map(x=>`${x.lineNum}:${x.linePos} ${x.message}`).join('; ')}`);
+    return m;
+  };
+  const depthState={format:DEPTH,depthWriteEnabled:true,depthCompare:'less'};
+  const render=(label,mod,entryPoint,targets,options={})=>device.createRenderPipelineAsync({
+    label,layout:'auto',vertex:{module:mod,entryPoint:options.vertex||'triangle',buffers:options.buffers||[]},
+    fragment:{module:mod,entryPoint,targets},primitive:{cullMode:options.buffers?'back':'none'},
+    ...(options.depth?{depthStencil:options.depth}:{}),
+  });
+  const target = {format:HDR};
+  const additive={operation:'add',srcFactor:'one',dstFactor:'one'};
+  let pipes;
+  try {
+    const [scene,screen,volume,finish,dust]=await Promise.all([
+      module('Geometry, sky & sun',sceneWGSL),module('Screen-space lighting',screenWGSL),
+      module('Shafts',volumeWGSL),module('Optics & presentation',finishWGSL),module('GPU dust',dustWGSL),
+    ]);
+    const defs={
+      shadow:device.createRenderPipelineAsync({label:'Sun depth',layout:'auto',
+        vertex:{module:scene,entryPoint:'shadowVS',buffers:VERTEX},primitive:{cullMode:'back'},
+        depthStencil:{...depthState,depthBias:2,depthBiasSlopeScale:1.65}}),
+      sky:render('Night sky',scene,'skyFS',[target,target],{depth:{...depthState,depthCompare:'always',depthWriteEnabled:false}}),
+      scene:render('Forward PBR + normals/roughness',scene,'sceneFS',[target,target],{vertex:'sceneVS',buffers:VERTEX,depth:depthState}),
+      indirect:render('SSAO + SSGI + SSR',screen,'indirectFS',[target,target]),
+      volume:render('Shadow-marched volume',volume,'volumeFS',[target]),
+      compose:render('HDR / bilateral lighting composite',finish,'composeFS',[target]),
+      advect:device.createComputePipelineAsync({label:'GPU dust advection',layout:'auto',compute:{module:dust,entryPoint:'advect'}}),
+      dust:render('Depth-occluded dust',dust,'dustFS',[{format:HDR,blend:{color:additive,alpha:additive}}],{vertex:'dustVS'}),
+      extract:render('Bloom extraction',finish,'bloomExtractFS',[target]),
+      blurX:render('Bloom horizontal',finish,'bloomX',[target]), blurY:render('Bloom vertical',finish,'bloomY',[target]),
+      bokeh:render('Bokeh/CoC',finish,'bokehFS',[target]), film:render('Velocity blur / ACES / FXAA',finish,'filmFS',[{format}]),
+    };
+    pipes=Object.fromEntries(await Promise.all(Object.entries(defs).map(async ([key,p])=>[key,await p])));
+  } catch(error) {context.unconfigure();device.destroy();throw error;}
+
+  const buffer=(label,size,usage)=>device.createBuffer({label,size,usage:usage|GPUBufferUsage.COPY_DST});
+  const upload=(label,arr,usage)=>{const b=buffer(label,Math.max(4,arr.byteLength),usage);if(arr.length)device.queue.writeBuffer(b,0,arr);return b;};
+  const attachment=(label,w,h,format)=>device.createTexture({label,size:[w,h],format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING});
+  const liner=device.createSampler({label:'Linear clamp',minFilter:'linear',magFilter:'linear'});
+  const comparison=device.createSampler({label:'Depth comparison PCF', compare:'less-equal', minFilter:'linear',magFilter:'linear'});
+  const mesh=chamferMesh(), vertices=upload('Chamfered unit box',mesh,GPUBufferUsage.VERTEX), vertexCount=mesh.length/9;
+  const uniform=buffer('336 byte frame uniform',336,GPUBufferUsage.UNIFORM), uniformData=new Float32Array(84);
+  const buf=buffer=>({buffer}); const u=buf(uniform);
+  const bind=(name,entries)=>device.createBindGroup({label:name,layout:pipes[name].getBindGroupLayout(0),entries:entries.map(([binding,resource])=>({binding,resource}))});
+  const fixed={sky:bind('sky',[[0,u]]),shadow:bind('shadow',[[0,u]])};
+  const cAttachment=(view,loadOp='clear')=>({view,clearValue:[0,0,0,0],loadOp,storeOp:'store'});
+  const dAttachment=view=>({view,depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'});
+  let raf=0, alive=true;
+  const listeners=new AbortController();
+  function fail(message) {if(!alive)return;alive=false;cancelAnimationFrame(raf);report(message);}
+  device.addEventListener('uncapturederror',e=>{console.error('Tower WebGPU:',e.error);fail(`WebGPU error: ${e.error.message}`);},{signal:listeners.signal});
+  device.lost.then(info=>{if(info.reason!=='destroyed')fail(`WebGPU device lost: ${info.message || info.reason}`);});
+  let content=null, rt=null, shadowDirty=true, lightVP=sunMatrix(1), floorCount=1, deskPoints=new Map(), currentLayout='';
+  let settings={quality:'medium',motion:false,motionStrength:.45,dof:true,dofStrength:.34};
+  let selected=null, focus=0, yaw=.35,pitch=.225,zoom=1, previous=null, previousTime=0;
+  const pointers=new Map();
+  const on=(event,handler,opts)=>canvas.addEventListener(event,handler,{signal:listeners.signal,...opts});
+  on('pointerdown',e=>{if(e.button!==0&&e.pointerType!=='touch')return;pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);});
+  on('pointermove',e=>{
+    const old=pointers.get(e.pointerId);if(!old)return;
+    const point=[e.clientX,e.clientY];
+    if(pointers.size===1){yaw-=(point[0]-old[0])*.007;pitch=clamp(pitch+(point[1]-old[1])*.006,-.29,1.18);}
+    if(pointers.size===2){const other=[...pointers].find(([id])=>id!==e.pointerId)[1]; const oldDist=Math.hypot(...sub(old,other)),newDist=Math.hypot(...sub(point,other));if(newDist>7)zoom=clamp(zoom*oldDist/newDist,.37,2.9);}
+    pointers.set(e.pointerId,point);
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']) on(type,e=>pointers.delete(e.pointerId));
+  on('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.00092),.37,2.9);},{passive:false});
+  let visible=true;
+  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;});observer.observe(canvas);
+  let cssSize;
+  const resizeObserver=new ResizeObserver(([entry])=>{cssSize=entry.contentRect;});
+  resizeObserver.observe(canvas);
+
+  function releaseRT(){if(rt) for(const t of rt.textures) t.destroy();rt=null;}
+  function rebuildTargets(w,h,quality) {
+    releaseRT();
+    const [scale,shadowSize]=QUALITY[quality];
+    const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+    const S=Math.max(1,Math.ceil(W/2)),T=Math.max(1,Math.ceil(H/2));
+    const Q=Math.max(1,Math.ceil(W/4)),R=Math.max(1,Math.ceil(H/4));
+    const textures=[];
+    const tex=(label,x,y,fmt=HDR)=>{const t=attachment(label,x,y,fmt);textures.push(t);return t.createView();};
+    const d=tex('Scene depth',W,H,DEPTH),sh=tex('Sun shadow map',shadowSize,shadowSize,DEPTH);
+    const raw=tex('Linear scene',W,H),g=tex('Normal + signed roughness',W,H);
+    const gi=tex('Screen-space bounce + visibility',S,T),ssr=tex('Screen-space reflection',S,T);
+    const air=tex('Volumetric scattering',Q,R),hdr=tex('HDR lighting + dust',W,H),lens=tex('Lens color',W,H);
+    const blo=tex('Bloom / y',Q,R),blx=tex('Bloom / x',Q,R);
+    const s=liner, binds={
+      indirect:bind('indirect',[[0,u],[1,s],[2,d],[3,g],[4,raw]]),
+      volume:bind('volume',[[0,u],[2,d],[3,sh],[4,comparison]]),
+      compose:bind('compose',[[0,u],[1,s],[2,d],[3,raw],[4,gi],[5,ssr],[6,air],[7,g]]),
+      extract:bind('extract',[[1,s],[3,hdr]]),blurX:bind('blurX',[[1,s],[3,blo]]),blurY:bind('blurY',[[1,s],[3,blx]]),
+      bokeh:bind('bokeh',[[0,u],[1,s],[2,d],[3,hdr],[4,blo]]),film:bind('film',[[0,u],[1,s],[2,d],[3,lens]]),
+    };
+    rt={w,h,W,H,quality,textures,d,sh,raw,g,gi,ssr,air,hdr,lens,blo,blx,binds};
+    canvas.width=w;canvas.height=h;shadowDirty=true;previous=null;
+    canvas.dataset.renderSize=`${W}x${H}`;canvas.dataset.quality=quality;
+    bindContent();
+  }
+  function bindContent() {
+    if(!rt||!content)return;
+    rt.binds.scene=bind('scene',[[0,u],[1,rt.sh],[2,comparison],[3,buf(content.irradiance)]]);
+    rt.binds.dust=bind('dust',[[0,u],[2,rt.d],[3,rt.sh],[4,comparison],[5,buf(content.particles)]]);
+  }
+  let city=null;
+  function update(layout) {
+    const fingerprint=JSON.stringify(layout.floors.map(f=>[f.tier,...f.seats.map(a=>a?[a.id,a.status]:null)]));
+    if(currentLayout===fingerprint)return;
+    const scene=buildTower(layout);
+    floorCount=Math.max(1,layout.floors.length);deskPoints=scene.desks;lightVP=sunMatrix(floorCount);
+    const shell=upload('Cutaway modules and furniture',scene.shell,GPUBufferUsage.VERTEX);
+    if(!city) city={buffer:upload('City instances',scene.city,GPUBufferUsage.VERTEX),count:scene.city.length/16};
+    const irradiance=upload('Baked floors, 18 probes each',scene.coefficients,GPUBufferUsage.STORAGE);
+    const particles=buffer('512 possible dust motes per floor',floorCount*512*16,GPUBufferUsage.STORAGE);
+    if(content) for(const b of [content.shell,content.irradiance,content.particles]) b.destroy();
+    content={shell,irradiance,particles,count:scene.shell.length/16,advect:bind('advect',[[0,u],[1,buf(particles)]])};
+    currentLayout=fingerprint; shadowDirty=true;bindContent();
+  }
+  function boxDraw(pass,source,count) {pass.setVertexBuffer(0,vertices);pass.setVertexBuffer(1,source);pass.draw(vertexCount,count);}
+  function post(encoder,name,outputs) {
+    const pass=encoder.beginRenderPass({label:name,colorAttachments:outputs.map(v=>cAttachment(v))});
+    pass.setPipeline(pipes[name]);pass.setBindGroup(0,rt.binds[name]);pass.draw(3);pass.end();
+  }
+  let completed=0, statStart=0, pending=0;
+  function tick(now) {
+    if(!alive)return;
+    raf=requestAnimationFrame(tick);
+    if(!visible||document.hidden||!content){previous=null;statStart=0;completed=0;return;}
+    if(!statStart)statStart=now;
+    if(now-statStart>=1000) {
+      const fps=completed*1000/(now-statStart);if(completed)reportFrame(fps,1000/fps);
+      completed=0;statStart=now;
+    }
+    // Bound queue latency: HUD counts completed GPU submissions, not attempted rAFs.
+    if(pending>=2)return;
+    const q=settings.quality,max=device.limits.maxTextureDimension2D,dpr=devicePixelRatio||1;
+    const w=Math.min(max,Math.round((cssSize?.width??canvas.clientWidth)*dpr));
+    const h=Math.min(max,Math.round((cssSize?.height??canvas.clientHeight)*dpr));
+    if(w<1||h<1)return;
+    if(!rt||rt.w!==w||rt.h!==h||rt.quality!==q)rebuildTargets(w,h,q);
+    const [, ,ao,reflection,volume,bokeh,dust]=QUALITY[q];
+    const centre=[0,(floorCount-1)*LEVEL*.5+1.22,0];
+    const aspect=w/h;
+    const dist=Math.max(11.15+10.5/Math.max(.47,aspect),floorCount*4.83+5.5)*zoom;
+    const {eye,vp,direction}=camera(aspect,yaw,pitch,dist,centre);
+    const focusPoint=deskPoints.get(selected);
+    const requestedFocus=Math.max(.8,dot(sub(focusPoint||centre,eye),direction));
+    const dt=clamp(now-previousTime,0,100);
+    focus=focus?mix(focus,requestedFocus,1-Math.exp(-dt*.011)):requestedFocus;
+    canvas.dataset.focusTarget=focusPoint?'desk':'tower';
+    canvas.dataset.focusDistance=focus.toFixed(2);
+    uniformData.set(vp,0);uniformData.set(inverse(vp),16);
+    uniformData.set((dt>=100?null:previous)||vp,32);uniformData.set(lightVP,48);
+    uniformData.set([...eye,now*.001],64);uniformData.set([...SUN,floorCount],68);
+    uniformData.set([focus,settings.dof?Math.max(2,rt.H*.017)*settings.dofStrength:0,
+      settings.motion?settings.motionStrength*.98:0,1.42],72);
+    uniformData.set([rt.W,rt.H,q==='low'?0:q==='medium'?1:2,aspect],76);
+    uniformData.set([ao,reflection,volume,bokeh],80);device.queue.writeBuffer(uniform,0,uniformData);
+    const encoder=device.createCommandEncoder({label:'OilSlick frame'});
+    if(shadowDirty){
+      const pass=encoder.beginRenderPass({label:'Static sunlight map',colorAttachments:[],depthStencilAttachment:dAttachment(rt.sh)});
+      pass.setPipeline(pipes.shadow);pass.setBindGroup(0,fixed.shadow);boxDraw(pass,content.shell,content.count);pass.end();shadowDirty=false;
+    }
+    {
+      const pass=encoder.beginRenderPass({label:'HDR and material geometry',colorAttachments:[cAttachment(rt.raw),cAttachment(rt.g)],depthStencilAttachment:dAttachment(rt.d)});
+      pass.setPipeline(pipes.sky);pass.setBindGroup(0,fixed.sky);pass.draw(3);
+      pass.setPipeline(pipes.scene);pass.setBindGroup(0,rt.binds.scene);boxDraw(pass,city.buffer,city.count);boxDraw(pass,content.shell,content.count);pass.end();
+    }
+    post(encoder,'indirect',[rt.gi,rt.ssr]);post(encoder,'volume',[rt.air]);post(encoder,'compose',[rt.hdr]);
+    {
+      const cs=encoder.beginComputePass({label:'Advection'});cs.setPipeline(pipes.advect);cs.setBindGroup(0,content.advect);cs.dispatchWorkgroups(floorCount*8);cs.end();
+      const ds=encoder.beginRenderPass({label:'Light shaft dust',colorAttachments:[cAttachment(rt.hdr,'load')]});
+      ds.setPipeline(pipes.dust);ds.setBindGroup(0,rt.binds.dust);
+      for(let floor=0;floor<floorCount;floor++)ds.draw(6,dust,0,floor*512);
+      ds.end();
+    }
+    post(encoder,'extract',[rt.blo]);post(encoder,'blurX',[rt.blx]);post(encoder,'blurY',[rt.blo]);
+    post(encoder,'bokeh',[rt.lens]);post(encoder,'film',[context.getCurrentTexture().createView()]);
+    pending++;device.queue.submit([encoder.finish()]);
+    device.queue.onSubmittedWorkDone().then(()=>{pending--;completed++;},()=>{pending--;});
+    previous=vp;previousTime=now;
+  }
+  raf=requestAnimationFrame(tick);
+  return {
+    update, setGraphics(next) {
+      const unit=(n,fallback)=>Number.isFinite(n)?clamp(n,0,1):fallback;
+      settings={quality:Object.hasOwn(QUALITY,next.quality)?next.quality:'medium',motion:next.motion===true,
+        motionStrength:unit(next.motionStrength,.45),dof:next.dof!==false,dofStrength:unit(next.dofStrength,.34)};
+    },
+    setFocus(agentId) {selected=agentId;},
+    destroy() {
+      alive=false;cancelAnimationFrame(raf);listeners.abort();observer.disconnect();resizeObserver.disconnect();
+      releaseRT();context.unconfigure();device.destroy();
+    },
+  };
 }

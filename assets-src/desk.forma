@@ -1,6 +1,2 @@
-# A desk sized to fit the 1.8 m seat pitch, Z-up in metres.
-top = box(1.36,0.72,0.08, at=(0,0,0.72))
-leg_l = box(0.10,0.60,0.68, at=(-0.58,0,0.34))
-leg_r = box(0.10,0.60,0.68, at=(0.58,0,0.34))
-back = box(1.22,0.055,0.42, at=(0,-0.28,0.45))
-desk = top | add(leg_l) | add(leg_r) | add(back)
+# Faceted polished stone worktop. Pedestals, foot caps and apron are in furniture.mjs.
+top = box(1.36,.72,.076,at=(0,0,.722)) | bevel(all,.016,segs=1)
